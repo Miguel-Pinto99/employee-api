@@ -15,30 +15,31 @@ jobs:
         run: |
           git clone https://github.com/Miguel-Pinto99/employee-api.git
           cd employee-api
+          git checkout docs-clarity
           nohup docker compose up > ../compose.log 2>&1 &
-      - name: Wait for the URLs and check them
+          curl -sSf --retry 100 --retry-delay 3 --retry-all-errors -o /dev/null http://localhost:5039/swagger/index.html
+          curl -sSfk --retry 100 --retry-delay 3 --retry-all-errors -o /dev/null https://localhost:7212
+          sleep 10
+          curl -sSf -X POST 'http://localhost:5039/api/v1/users?id=99' -H 'Content-Type: application/json' -d '{"firstName":"Zed Stranger","officeLocation":"Udenhout","email":"zed@example.com","employeeNumber":"TEST-099","samAccountName":"test.zed"}'
+          curl -sSf http://localhost:5039/api/v1/users/99
+      - name: The new employee appears on the dashboard, in a browser
         run: |
-          set +e
-          fail=0
-          check() { name=$1; shift; if out=$("$@" 2>&1); then echo "PASS $name: ${out:0:300}"; else echo "FAIL $name ($?): ${out:0:300}"; fail=1; fi; }
-          W="--retry 100 --retry-delay 3 --retry-all-errors"
-          time curl -sf $W -o /dev/null http://localhost:5039/swagger/index.html
-          curl -sf $W -o /dev/null -k https://localhost:7212
-          sleep 15
-          check swagger curl -sSf -o /dev/null -w '%{http_code}' http://localhost:5039/swagger/index.html
-          check swagger-json curl -sSf -o /dev/null -w '%{http_code}' http://localhost:5039/swagger/v1/swagger.json
-          check users curl -sSf http://localhost:5039/api/v1/users
-          check create curl -sSf -X POST 'http://localhost:5039/api/v1/users?id=99' -H 'Content-Type: application/json' -d '{"firstName":"Zed Stranger","officeLocation":"Udenhout","email":"zed@example.com","employeeNumber":"TEST-099","samAccountName":"test.zed"}'
-          check read curl -sSf http://localhost:5039/api/v1/users/99
-          sleep 5
-          check front-https-trusted curl -sS -o /dev/null -w '%{http_code}' https://localhost:7212
-          check front-https curl -sSfk -o /dev/null -w '%{http_code}' https://localhost:7212
-          check front-http curl -sS -o /dev/null -w '%{http_code} -> %{redirect_url}' http://localhost:5241
-          for p in Udenhout Udenhout/Registered_Workers Udenhout/Dashboard employee-dashboard; do
-            check "front-$p" curl -sSfk -o page.html -w '%{http_code}' https://localhost:7212/$p
-            grep -c 'Zed Stranger' page.html
-          done
-          exit 0
+          pip install -q playwright && playwright install --with-deps chromium > /dev/null
+          cat > browser.py <<'PY'
+          from playwright.sync_api import sync_playwright, expect
+          with sync_playwright() as p:
+              page = p.chromium.launch().new_page(ignore_https_errors=True)
+              page.goto("https://localhost:7212/Udenhout/Registered_Workers")
+              expect(page.get_by_text("Zed Stranger")).to_be_visible(timeout=30000)
+              print("PASS dashboard shows the new employee")
+          PY
+          python browser.py
+      - name: End-to-end tests and stop
+        run: |
+          cd employee-api
+          pipx install uv > /dev/null
+          uv run --project tests/e2e pytest tests/e2e
+          docker compose down
       - name: Logs
         if: always()
         run: cat compose.log
@@ -46,27 +47,23 @@ jobs:
   dotnet:
     runs-on: ubuntu-latest
     steps:
-      - name: Clone
+      - name: README commands without Docker for the apps
         run: |
-          dotnet --list-sdks
           git clone https://github.com/Miguel-Pinto99/employee-api.git
-      - name: dotnet build
-        run: cd employee-api && dotnet build
-      - name: dotnet test
-        run: cd employee-api && dotnet test
-      - name: docker compose up emqx, then dotnet run in each folder
-        run: |
           cd employee-api
+          git checkout docs-clarity
+          dotnet build
+          dotnet test
+          dotnet format whitespace employee-api.sln --verify-no-changes
+          dotnet format style employee-api.sln --verify-no-changes
           nohup docker compose up emqx > ../emqx.log 2>&1 &
           (cd employee-api && nohup dotnet run > ../../api.log 2>&1 &)
           (cd employee-front-end && nohup dotnet run > ../../front.log 2>&1 &)
-          W="--retry 100 --retry-delay 3 --retry-all-errors"
-          curl -sSf $W -o /dev/null http://localhost:5039/swagger/index.html
-          curl -sSfk $W -o /dev/null https://localhost:7212
-          sleep 10
-          curl -sSf http://localhost:5039/api/v1/users | head -c 300; echo
+          curl -sSf --retry 100 --retry-delay 3 --retry-all-errors -o /dev/null http://localhost:5039/swagger/index.html
+          curl -sSfk --retry 100 --retry-delay 3 --retry-all-errors -o /dev/null https://localhost:7212
           curl -sS -o /dev/null -w '%{http_code} -> %{redirect_url}\n' http://localhost:5241
-          curl -sSfk https://localhost:7212/Udenhout/Registered_Workers | grep -c Example
+          curl -sSf http://localhost:5039/api/v1/users | head -c 200; echo
+          timeout 60 sh -c "until grep -q 'Connected to MQTT broker' ../api.log && grep -q 'Connected to MQTT broker' ../front.log; do sleep 3; done"
       - name: Logs
         if: always()
-        run: tail -n 60 api.log front.log emqx.log
+        run: tail -n 40 api.log front.log emqx.log
