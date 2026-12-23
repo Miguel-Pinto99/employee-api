@@ -212,7 +212,7 @@ namespace EmployeeApi.Infrastructure
             DateTime? endWorkPattern = workPattern.EndDate;
             bool insideWorkPattern;
 
-            if (today >= beginWorkPattern & today <= endWorkPattern)
+            if (today >= beginWorkPattern && (endWorkPattern is null || today <= endWorkPattern))
             {
                 insideWorkPattern = true;
             }
@@ -268,7 +268,7 @@ namespace EmployeeApi.Infrastructure
                     if (startDate == todayDate)
                     {
                         var absentToAdd = absent;
-                        absentToAdd.EndDate = startDate.AddDays(1);
+                        absentToAdd.EndDate = startDate.AddDays(1).AddMilliseconds(-1);
                         newListAllAbsents.Add(absentToAdd);
                     }
                     else if (endDate == todayDate)

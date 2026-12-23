@@ -22,6 +22,6 @@ public class WorkPatternPartValidator : AbstractValidator<WorkPatternPart>
         RuleFor(x => x.StartTime).GreaterThanOrEqualTo(TimeSpan.Zero);
         RuleFor(x => x.EndTime).GreaterThan(x => x.StartTime);
         RuleFor(x => x.EndTime).LessThan(TimeSpan.FromDays(1));
-        RuleFor(x => x.Day).NotEmpty();
+        RuleFor(x => x.Day).IsInEnum();
     }
 }

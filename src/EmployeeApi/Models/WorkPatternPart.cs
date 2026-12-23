@@ -6,6 +6,8 @@ namespace EmployeeApi.Models
     {
         public Guid Id { get; set; }
 
+        // Without this, a request that leaves out the day would be saved as Sunday (0).
+        [JsonRequired]
         public DayOfWeek Day { get; set; }
 
         public TimeSpan StartTime { get; set; }

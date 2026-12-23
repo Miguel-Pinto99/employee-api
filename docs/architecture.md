@@ -32,7 +32,7 @@ The dashboard uses the first row that matches:
 
 So an employee whose absence removes all of today's shifts is shown as not scheduled to work.
 
-`absent_today` lists absences that start and end today. For absences over several days, the first day is not listed.
+`absent_today` lists today's absences. For an absence over several days, it holds only today's part.
 
 ## Data model
 
