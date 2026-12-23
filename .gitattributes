@@ -1,5 +1,5 @@
 * text=auto eol=lf
 
 # Third-party files are kept exactly as distributed.
-employee-front-end/wwwroot/css/bootstrap/** -text linguist-vendored
-employee-front-end/wwwroot/css/open-iconic/** -text linguist-vendored
+src/EmployeeFrontEnd/wwwroot/css/bootstrap/** -text linguist-vendored
+src/EmployeeFrontEnd/wwwroot/css/open-iconic/** -text linguist-vendored

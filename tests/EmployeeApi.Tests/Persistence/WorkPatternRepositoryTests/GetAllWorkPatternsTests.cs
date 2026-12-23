@@ -1,0 +1,40 @@
+using EmployeeApi.Data;
+using EmployeeApi.Models;
+using EmployeeApi.Persistence;
+using EmployeeApi.Tests.Persistence.WorkPatternRepositoryTests;
+using FluentAssertions;
+using FluentAssertions.Specialized;
+using Microsoft.EntityFrameworkCore;
+using Moq;
+using Xunit;
+
+namespace EmployeeApi.Tests.Persistence.WorkPatternRepositoryTests
+{
+    public class GetAllWorkPatternsTests : WorkPatternRepositoryTestsBase
+    {
+
+        [Fact(DisplayName = "GetAllWorkPattern should be called on WorkPatternRepository")]
+        public async Task GetAllWorkPatternShouldReturnGetAlldUser_WhenRepositoryIsCalled()
+        {
+            // Arrange
+
+            Guid id = userInDb.Id;
+            var workPattern = new WorkPattern
+            {
+                Id = id,
+                UserId = 1,
+                StartDate = new DateTime(2022, 1, 1, 0, 0, 0),
+                EndDate = new DateTime(2023, 1, 1, 0, 0, 0),
+                Parts = new List<WorkPatternPart>()
+            };
+            var listWorkPatterns = new List<WorkPattern> { workPattern };
+
+
+            // Act
+            var response = await repository.GetAllWorkPatternsAsync(CancellationToken.None);
+
+            // Assert
+            response.Should().BeEquivalentTo(listWorkPatterns);
+        }
+    }
+}

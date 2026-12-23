@@ -21,3 +21,8 @@ coverage-report/
 *.db-wal
 
 node_modules/
+
+# Python end-to-end tests
+__pycache__/
+.venv/
+.pytest_cache/
