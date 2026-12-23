@@ -6,6 +6,8 @@ services:
       - "8083:8083"
       - "8084:8084"
       - "8081:8081"
+      # EMQX dashboard, reachable from this computer only.
+      - "127.0.0.1:18083:18083"
     healthcheck:
       test: ["CMD", "/opt/emqx/bin/emqx", "ctl", "status"]
       interval: 10s
