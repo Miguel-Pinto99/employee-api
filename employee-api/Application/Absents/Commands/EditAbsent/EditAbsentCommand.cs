@@ -1,5 +1,5 @@
-using MediatR;
 using employee_api.Application.ApplicationUsers.Queries.EditWorkPatterm;
+using MediatR;
 
 namespace employee_api.Application.Absent.Commands.EditAbsent
 {

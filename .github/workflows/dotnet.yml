@@ -2,23 +2,69 @@ name: .NET
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v3
-      with:
-        dotnet-version: 8.0.x
-    - name: Restore dependencies
-      run: dotnet restore employee-front-end/frontend-app.csproj
-    - name: Build
-      run: dotnet build employee-front-end/frontend-app.csproj --no-restore
-    - name: Test
-      run: dotnet test employee-front-end/frontend-app.csproj --no-build --verbosity normal
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '.config/dotnet-tools.json') }}
+      - name: Repository checks
+        run: pipx run pre-commit run --all-files
+      - name: Restore
+        run: |
+          dotnet restore employee-api.sln
+          dotnet tool restore
+      - name: Check formatting and code style
+        run: |
+          dotnet format whitespace employee-api.sln --verify-no-changes --no-restore
+          dotnet format style employee-api.sln --verify-no-changes --no-restore
+      - name: Build
+        run: dotnet build employee-api.sln --no-restore
+      - name: Test
+        run: dotnet test employee-api.sln --no-build --collect:"XPlat Code Coverage" --results-directory TestResults
+      - name: Coverage summary
+        run: |
+          dotnet reportgenerator "-reports:TestResults/*/coverage.cobertura.xml" -targetdir:coverage-report -reporttypes:MarkdownSummaryGithub "-classfilters:-employee_api.Tests.*;-employee_api.Migrations.*"
+          cat coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the images
+        run: docker compose build
+      - name: Start the stack
+        run: |
+          docker compose up -d --wait emqx
+          docker compose up -d
+      - name: Check that the API and the front end answer through the broker
+        run: |
+          curl --fail --silent --retry 60 --retry-delay 3 --retry-all-errors http://localhost:5039/api/v1/users
+          curl --fail --silent --insecure --retry 60 --retry-delay 3 --retry-all-errors https://localhost:7212/Udenhout > /dev/null
+          for service in backend frontend; do
+            timeout 120 sh -c "until docker compose logs $service | grep -q 'Connected to MQTT broker'; do sleep 3; done"
+          done
+      - name: Show logs
+        if: failure()
+        run: docker compose logs
+      - name: Build the dev container image
+        run: docker build --file .devcontainer/Dockerfile .

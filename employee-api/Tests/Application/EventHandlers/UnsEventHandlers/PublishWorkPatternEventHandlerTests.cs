@@ -1,14 +1,14 @@
-using FluentAssertions.Specialized;
-using FluentAssertions;
-using MediatR;
-using Moq;
+using employee_api.Application.Uns.EventHandlers;
+using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
 using employee_api.Timers;
+using FluentAssertions;
+using FluentAssertions.Specialized;
+using MediatR;
+using Moq;
 using Xunit;
-using employee_api.Application.Uns.EventHandlers;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
-using employee_api.Events.UnsEvents;
 
 namespace employee_api.Tests.Application.EventHandlers.UnsEventHandlers
 {
@@ -69,7 +69,7 @@ namespace employee_api.Tests.Application.EventHandlers.UnsEventHandlers
             var applicationUser = new ApplicationUser
             {
                 Id = 1,
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 CheckedIn = true,
                 OfficeLocation = "1",
                 WorkPatterns = listWorkPatterns

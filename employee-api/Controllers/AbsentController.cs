@@ -1,21 +1,21 @@
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using employee_api.Models;
-using employee_api.Data;
-using employee_api.Persistance;
-using MQTTnet.Client;
-using MQTTnet;
-using Newtonsoft.Json;
-using employee_api.Infrastructure;
 using System.ComponentModel;
-using MediatR;
 using employee_api.Application.Absent.Commands.CreateAbsent;
-using employee_api.Application.Absent.Queries.GetAllAbsent;
+using employee_api.Application.Absent.Commands.DeleteAbsent;
 using employee_api.Application.Absent.Commands.EditAbsent;
 using employee_api.Application.Absent.Queries.GetAbsent;
-using employee_api.Application.Absent.Commands.DeleteAbsent;
-using employee_api.Application.ApplicationUsers.Queries.EditWorkPatterm;
 using employee_api.Application.Absent.Queries.GetAbsentByIdById;
+using employee_api.Application.Absent.Queries.GetAllAbsent;
+using employee_api.Application.ApplicationUsers.Queries.EditWorkPatterm;
+using employee_api.Data;
+using employee_api.Infrastructure;
+using employee_api.Models;
+using employee_api.Persistence;
+using MediatR;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using MQTTnet;
+using MQTTnet.Client;
+using Newtonsoft.Json;
 
 namespace employee_api.Controllers
 {
@@ -38,14 +38,7 @@ namespace employee_api.Controllers
             var command = new CreateAbsentCommand(id, body);
             var response = await _mediator.Send(command, cancellationToken);
 
-            if (response != null)
-            {
-                return Ok(response.Absent);
-            }
-            else
-            {
-                return BadRequest(response.Absent);
-            }
+            return response.Absent is null ? BadRequest() : Ok(response.Absent);
         }
 
         [HttpGet]
@@ -53,14 +46,7 @@ namespace employee_api.Controllers
         {
             var command = new GetAllAbsentCommand();
             var response = await _mediator.Send(command, cancellationToken);
-            if (response != null)
-            {
-                return Ok(response.ListAbsent);
-            }
-            else
-            {
-                return BadRequest();
-            }
+            return Ok(response.ListAbsent);
         }
 
         [HttpPut("{id}")]
@@ -69,14 +55,7 @@ namespace employee_api.Controllers
             var command = new EditAbsentCommand(id, body);
             var response = await _mediator.Send(command, cancellationToken);
 
-            if (response != null)
-            {
-                return Ok(response.Absent);
-            }
-            else
-            {
-                return BadRequest(response.Absent);
-            }
+            return response.Absent is null ? NotFound() : Ok(response.Absent);
         }
 
         [HttpGet("id")]
@@ -85,14 +64,7 @@ namespace employee_api.Controllers
             var command = new GetAbsentCommand(id);
             var response = await _mediator.Send(command, cancellationToken);
 
-            if (response != null)
-            {
-                return Ok(response.Absent);
-            }
-            else
-            {
-                return BadRequest(response.Absent);
-            }
+            return response.Absent is null ? NotFound() : Ok(response.Absent);
         }
 
         [HttpGet("userId")]
@@ -101,14 +73,7 @@ namespace employee_api.Controllers
             var command = new GetAbsentByIdCommand(userId);
             var response = await _mediator.Send(command, cancellationToken);
 
-            if (response != null)
-            {
-                return Ok(response.ListAbsent);
-            }
-            else
-            {
-                return BadRequest(response.ListAbsent);
-            }
+            return Ok(response.ListAbsent);
         }
 
         [HttpDelete("{id}")]
@@ -117,14 +82,7 @@ namespace employee_api.Controllers
             var command = new DeleteAbsentCommand(id);
             var response = await _mediator.Send(command, cancellationToken);
 
-            if (response != null)
-            {
-                return Ok(response.Absent);
-            }
-            else
-            {
-                return BadRequest(response.Absent);
-            }
+            return response.Absent is null ? NotFound() : Ok(response.Absent);
         }
     }
 }

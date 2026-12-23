@@ -1,5 +1,5 @@
-using FluentValidation.TestHelper;
 using employee_api.Application.ApplicationUsers.Commands.DeleteApplicationUser;
+using FluentValidation.TestHelper;
 using Xunit;
 
 namespace employee_api.Tests.Application.ApplicationUsers.Commands.DeleteApplicationUser
@@ -29,4 +29,3 @@ namespace employee_api.Tests.Application.ApplicationUsers.Commands.DeleteApplica
 
     }
 }
-

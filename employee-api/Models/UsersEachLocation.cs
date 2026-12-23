@@ -1,4 +1,4 @@
-﻿namespace employee_api.Models
+namespace employee_api.Models
 {
     public class UsersEachLocation
     {

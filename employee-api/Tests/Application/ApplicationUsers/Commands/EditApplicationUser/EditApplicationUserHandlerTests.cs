@@ -1,12 +1,12 @@
-using FluentAssertions.Specialized;
+using employee_api.Application.ApplicationUsers.Commands.EditApplicationUser;
+using employee_api.Application.ApplicationUsers.Queries.EditApplicationUser;
+using employee_api.Events.UnsLogicEvents;
+using employee_api.Persistence;
 using FluentAssertions;
+using FluentAssertions.Specialized;
 using MediatR;
 using Moq;
 using Xunit;
-using employee_api.Application.ApplicationUsers.Commands.EditApplicationUser;
-using employee_api.Persistance;
-using employee_api.Events.UnsLogicEvents;
-using employee_api.Application.ApplicationUsers.Queries.EditApplicationUser;
 
 namespace employee_api.Tests.Application.ApplicationUsers.Commands.EditApplicationUser
 {
@@ -44,14 +44,14 @@ namespace employee_api.Tests.Application.ApplicationUsers.Commands.EditApplicati
             var applicationUser = new employee_api.Models.ApplicationUser
             {
                 Id = 1,
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 CheckedIn = true,
                 OfficeLocation = "1",
                 WorkPatterns = new List<employee_api.Models.WorkPattern>()
             };
 
             _applicationUserRepositoryMock
-                .Setup(x => x.GetApplicationUserAsync(It.IsAny<int>(),false, CancellationToken.None))
+                .Setup(x => x.GetApplicationUserAsync(It.IsAny<int>(), false, CancellationToken.None))
                 .ReturnsAsync(applicationUser);
 
             _applicationUserRepositoryMock
@@ -63,7 +63,7 @@ namespace employee_api.Tests.Application.ApplicationUsers.Commands.EditApplicati
 
             var command = new EditApplicationUserCommand(1, new EditApplicationUserCommandBody
             {
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 OfficeLocation = "1"
             });
 
@@ -79,7 +79,7 @@ namespace employee_api.Tests.Application.ApplicationUsers.Commands.EditApplicati
             _applicationUserRepositoryMock
                 .Verify(x => x.UpdateApplicationUserAsync(It.IsAny<employee_api.Models.ApplicationUser>(), CancellationToken.None), Times.Once);
             _applicationUserRepositoryMock
-                .Verify(x => x.GetApplicationUserAsync(It.IsAny<int>(),false, CancellationToken.None), Times.Once);
+                .Verify(x => x.GetApplicationUserAsync(It.IsAny<int>(), false, CancellationToken.None), Times.Once);
         }
     }
 }

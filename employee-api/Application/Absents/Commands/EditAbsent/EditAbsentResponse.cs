@@ -4,6 +4,6 @@ namespace employee_api.Application.Absent.Commands.EditAbsent
 {
     public class EditAbsentResponse
     {
-        public Models.Absent Absent { get; set; }
+        public Models.Absent? Absent { get; set; }
     }
 }

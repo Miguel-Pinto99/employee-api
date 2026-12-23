@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using FluentAssertions;
 using employee_api.Infrastructure;
 using employee_api.Models;
 using employee_api.Timers;
+using FluentAssertions;
 using Xunit;
 
 namespace employee_api.Tests.Timers
@@ -44,7 +44,7 @@ namespace employee_api.Tests.Timers
             newListTodayToAdd.Add(previousPart);
 
             // Act
-            (List<WorkPatternPart>,WorkPatternPart) response = await _timerService
+            (List<WorkPatternPart>, WorkPatternPart) response = await _timerService
                 .OverLapTodayScheduleAsync(part, previousPart, newListTodayToAdd, CancellationToken.None);
 
             // Assert
@@ -55,84 +55,84 @@ namespace employee_api.Tests.Timers
 
             response.Item2.Should().NotBeNull();
             response.Item2.Should().BeEquivalentTo(previousPart);
-        }     
-    
+        }
 
-    [Fact(DisplayName = "OverLapTodayTestsAsync should return one part")]
-    public async Task OverLapTodayTestsAsyncShouldReturnOnePart_TestingEdge2()
-    {
-        // Arrange
 
-        var part = new WorkPatternPart
+        [Fact(DisplayName = "OverLapTodayTestsAsync should return one part")]
+        public async Task OverLapTodayTestsAsyncShouldReturnOnePart_TestingEdge2()
         {
-            StartTime = TimeSpan.FromHours(9),
-            EndTime = TimeSpan.FromHours(10),
-            Day = DateTime.Today.Date.DayOfWeek
-        };
+            // Arrange
 
-        var previousPart = new WorkPatternPart
+            var part = new WorkPatternPart
+            {
+                StartTime = TimeSpan.FromHours(9),
+                EndTime = TimeSpan.FromHours(10),
+                Day = DateTime.Today.Date.DayOfWeek
+            };
+
+            var previousPart = new WorkPatternPart
+            {
+                StartTime = TimeSpan.FromHours(9),
+                EndTime = TimeSpan.FromHours(11),
+                Day = DateTime.Today.Date.DayOfWeek
+            };
+
+            var newListTodayToAdd = new List<WorkPatternPart>();
+            newListTodayToAdd.Add(previousPart);
+
+            // Act
+            (List<WorkPatternPart>, WorkPatternPart) response = await _timerService
+                .OverLapTodayScheduleAsync(part, previousPart, newListTodayToAdd, CancellationToken.None);
+
+            // Assert
+            response.Item1.Should().NotBeNull();
+            response.Item1[0].StartTime.Should().Be(TimeSpan.FromHours(9));
+            response.Item1[0].EndTime.Should().Be(TimeSpan.FromHours(11));
+
+
+            response.Item2.Should().NotBeNull();
+            response.Item2.Should().BeEquivalentTo(previousPart);
+
+
+        }
+
+        [Fact(DisplayName = "OverLapTodayTestsAsync should return one part")]
+        public async Task OverLapTodayTestsAsyncShouldReturnOnePart_TestingEdge3()
         {
-            StartTime = TimeSpan.FromHours(9),
-            EndTime = TimeSpan.FromHours(11),
-            Day = DateTime.Today.Date.DayOfWeek
-        };
+            // Arrange
 
-        var newListTodayToAdd = new List<WorkPatternPart>();
-        newListTodayToAdd.Add(previousPart);
+            var part = new WorkPatternPart
+            {
+                StartTime = TimeSpan.FromHours(9),
+                EndTime = TimeSpan.FromHours(12),
+                Day = DateTime.Today.Date.DayOfWeek
+            };
 
-        // Act
-        (List<WorkPatternPart>, WorkPatternPart) response = await _timerService
-            .OverLapTodayScheduleAsync(part, previousPart, newListTodayToAdd, CancellationToken.None);
+            var previousPart = new WorkPatternPart
+            {
+                StartTime = TimeSpan.FromHours(9),
+                EndTime = TimeSpan.FromHours(11),
+                Day = DateTime.Today.Date.DayOfWeek
+            };
 
-        // Assert
-        response.Item1.Should().NotBeNull();
-        response.Item1[0].StartTime.Should().Be(TimeSpan.FromHours(9));
-        response.Item1[0].EndTime.Should().Be(TimeSpan.FromHours(11));
+            var newListTodayToAdd = new List<WorkPatternPart>();
+            newListTodayToAdd.Add(previousPart);
 
+            // Act
+            (List<WorkPatternPart>, WorkPatternPart) response = await _timerService
+                .OverLapTodayScheduleAsync(part, previousPart, newListTodayToAdd, CancellationToken.None);
 
-        response.Item2.Should().NotBeNull();
-        response.Item2.Should().BeEquivalentTo(previousPart);
-
-
-    }
-
-    [Fact(DisplayName = "OverLapTodayTestsAsync should return one part")]
-    public async Task OverLapTodayTestsAsyncShouldReturnOnePart_TestingEdge3()
-    {
-        // Arrange
-
-        var part = new WorkPatternPart
-        {
-            StartTime = TimeSpan.FromHours(9),
-            EndTime = TimeSpan.FromHours(12),
-            Day = DateTime.Today.Date.DayOfWeek
-        };
-
-        var previousPart = new WorkPatternPart
-        {
-            StartTime = TimeSpan.FromHours(9),
-            EndTime = TimeSpan.FromHours(11),
-            Day = DateTime.Today.Date.DayOfWeek
-        };
-
-        var newListTodayToAdd = new List<WorkPatternPart>();
-        newListTodayToAdd.Add(previousPart);
-
-        // Act
-        (List<WorkPatternPart>, WorkPatternPart) response = await _timerService
-            .OverLapTodayScheduleAsync(part, previousPart, newListTodayToAdd, CancellationToken.None);
-
-        // Assert
-        response.Item1.Should().NotBeNull();
-        response.Item1[0].StartTime.Should().Be(TimeSpan.FromHours(9));
-        response.Item1[0].EndTime.Should().Be(TimeSpan.FromHours(12));
+            // Assert
+            response.Item1.Should().NotBeNull();
+            response.Item1[0].StartTime.Should().Be(TimeSpan.FromHours(9));
+            response.Item1[0].EndTime.Should().Be(TimeSpan.FromHours(12));
 
 
-        response.Item2.Should().NotBeNull();
-        response.Item2.Should().BeEquivalentTo(previousPart);
+            response.Item2.Should().NotBeNull();
+            response.Item2.Should().BeEquivalentTo(previousPart);
 
 
-    }
+        }
 
         [Fact(DisplayName = "OverLapTodayTestsAsync should return one part")]
         public async Task OverLapTodayTestsAsyncShouldReturnOnePart_TestingEdge4()
@@ -366,4 +366,3 @@ namespace employee_api.Tests.Timers
         }
     }
 }
-

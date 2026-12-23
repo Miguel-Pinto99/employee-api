@@ -1,10 +1,10 @@
-using MediatR;
 using employee_api.Application.WorkPatterns.Queries.GetWorkPattern;
 using employee_api.Events.UnsEvents;
 using employee_api.Events.UnsLogicEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
-using employee_api.Persistance;
+using employee_api.Persistence;
+using MediatR;
 
 namespace employee_api.Application.WorkPatterns.Commands.CreateWorkPattern
 {
@@ -14,8 +14,7 @@ namespace employee_api.Application.WorkPatterns.Commands.CreateWorkPattern
         private readonly IMediator _mediator;
 
         public CreateWorkPatternHandler(IWorkPatternRepository repository,
-            IMediator mediator,
-            IUnsService unsService)
+            IMediator mediator)
         {
             _repository = repository;
             _mediator = mediator;
@@ -38,12 +37,14 @@ namespace employee_api.Application.WorkPatterns.Commands.CreateWorkPattern
             };
 
             var createdWorkPattern = await _repository.CreateWorkPatternAsync(workPattern, cancellationToken);
-            var eventPublishWorkPattern = new CreateWorkPatternLogicEvent(createdWorkPattern);
-            await _mediator.Publish(eventPublishWorkPattern, cancellationToken);
+            if (createdWorkPattern != null)
+            {
+                await _mediator.Publish(new CreateWorkPatternLogicEvent(createdWorkPattern), cancellationToken);
+            }
 
             return new CreateWorkPatternResponse
             {
-                WorkPattern = workPattern
+                WorkPattern = createdWorkPattern
             };
         }
     }

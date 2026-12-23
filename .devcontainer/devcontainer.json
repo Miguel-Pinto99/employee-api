@@ -7,13 +7,6 @@
     "service": "dev",
     "workspaceFolder": "/workspace",
     "init": true,
-    "mounts": [
-        {
-            "source": "/home/miguel/.ssh",
-            "target": "/home/vscode/.ssh",
-            "type": "bind"
-        }
-    ],
     "overrideCommand": true,
     "customizations": {
         "vscode": {
@@ -48,4 +41,4 @@
             "version": "latest"
         }
     }
-} 
+}

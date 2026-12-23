@@ -1,0 +1,39 @@
+<table style="border-collapse: collapse; margin-left:15%; width:85%;">
+    <tr>
+        <th style="width: 5vh">Nº</th>
+        <th style="width: 15vh; text-align:center">Name</th>
+        <th style="width: 15vh; text-align:center">Checked-In</th>
+        <th colspan="2" style="width: 15vh; text-align:center">Shifts</th>
+        <th colspan="2" style="width: 15vh; text-align:center">Absent</th>
+        <th style="width: 15vh; text-align:center">Reason</th>
+        <th style="width: 35vh"><SearchBox OnSearch="OnSearch" /></th>
+    </tr>
+    <tbody>
+        @foreach (var applicationUser in Users.Where(Matches))
+        {
+            <tr>
+                <td>@(1 + Users.IndexOf(applicationUser))</td>
+                <td style="text-align:left">@applicationUser.PersonalInfo.Name</td>
+                <td>@(applicationUser.Checked_In ? "Yes" : "No")</td>
+                <td style="width: 5vh">@applicationUser.TodayShift.From</td>
+                <td style="width: 5vh">@applicationUser.TodayShift.Till</td>
+                <td style="width: 5vh">@applicationUser.TodayAbsent.From</td>
+                <td style="width: 5vh">@applicationUser.TodayAbsent.Till</td>
+                <td style="width: 15vh">@applicationUser.TodayAbsent.Reason</td>
+                <td></td>
+            </tr>
+        }
+        @if (!Users.Any(Matches))
+        {
+            <tr>
+                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    [Parameter, EditorRequired] public List<ApplicationUser> Users { get; set; } = new();
+    [Parameter, EditorRequired] public Func<ApplicationUser, bool> Matches { get; set; } = _ => true;
+    [Parameter] public EventCallback<string> OnSearch { get; set; }
+}

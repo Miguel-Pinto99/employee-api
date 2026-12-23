@@ -1,5 +1,5 @@
-﻿using MediatR;
 using employee_api.Models;
+using MediatR;
 
 namespace employee_api.Events.UnsEvents
 {

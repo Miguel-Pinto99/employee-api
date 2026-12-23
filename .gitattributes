@@ -1,2 +1,5 @@
-app/* linguist-documentation=false
-app/* linguist-vendored
+* text=auto eol=lf
+
+# Third-party files are kept exactly as distributed.
+employee-front-end/wwwroot/css/bootstrap/** -text linguist-vendored
+employee-front-end/wwwroot/css/open-iconic/** -text linguist-vendored

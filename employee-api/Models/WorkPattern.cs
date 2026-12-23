@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 
 namespace employee_api.Models
 {
@@ -16,6 +16,3 @@ namespace employee_api.Models
         public List<WorkPatternPart>? Parts { get; set; }
     }
 }
-
-
-

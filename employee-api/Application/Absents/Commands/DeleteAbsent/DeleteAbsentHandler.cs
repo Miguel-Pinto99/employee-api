@@ -1,13 +1,13 @@
-using MediatR;
-using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 using employee_api.Application.Absent.Commands.CreateAbsent;
 using employee_api.Application.Absent.Commands.DeleteAbsent;
+using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 using employee_api.Events;
+using employee_api.Events.AbsentLogicEvents;
 using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
-using employee_api.Persistance;
-using employee_api.Events.AbsentLogicEvents;
+using employee_api.Persistence;
+using MediatR;
 
 namespace employee_api.Application.Absent.Commands.DeleteAbsent
 {
@@ -34,8 +34,10 @@ namespace employee_api.Application.Absent.Commands.DeleteAbsent
             var id = command.Id;
             var deletedAbsent = await _repository.DeleteAbsentAsync(id, cancellationToken);
 
-            var eventPublishAbsent = new AbsentLogicEvent(deletedAbsent);
-            await _mediator.Publish(eventPublishAbsent, cancellationToken);
+            if (deletedAbsent != null)
+            {
+                await _mediator.Publish(new AbsentLogicEvent(deletedAbsent), cancellationToken);
+            }
 
 
             return new DeleteAbsentResponse

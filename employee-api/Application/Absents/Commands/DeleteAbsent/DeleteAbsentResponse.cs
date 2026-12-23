@@ -4,6 +4,6 @@ namespace employee_api.Application.Absent.Commands.DeleteAbsent
 {
     public class DeleteAbsentResponse
     {
-        public Models.Absent Absent { get; set; }
+        public Models.Absent? Absent { get; set; }
     }
 }

@@ -1,9 +1,9 @@
-using MediatR;
 using employee_api.Application.ApplicationUsers.Queries.GetLocation;
 using employee_api.Events.UnsEvents;
 using employee_api.Events.UnsLogicEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
+using MediatR;
 
 namespace employee_api.Application.EventHandlers.UnsLogicEventHandlers
 {

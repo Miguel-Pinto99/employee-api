@@ -1,11 +1,11 @@
-using MediatR;
 using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 using employee_api.Application.ApplicationUsers.Queries.GetLocation;
 using employee_api.Events;
 using employee_api.Events.UnsEvents;
 using employee_api.Events.UnsLogicEvents;
 using employee_api.Infrastructure;
-using employee_api.Persistance;
+using employee_api.Persistence;
+using MediatR;
 
 namespace employee_api.Application.ApplicationUsers.Commands.DeleteApplicationUser
 {
@@ -14,7 +14,7 @@ namespace employee_api.Application.ApplicationUsers.Commands.DeleteApplicationUs
         private readonly IApplicationUsersRepository _repository;
         private readonly IMediator _mediator;
 
-        public DeleteApplicationUserHandler(IApplicationUsersRepository repository, 
+        public DeleteApplicationUserHandler(IApplicationUsersRepository repository,
             IMediator mediator)
         {
             _repository = repository;
@@ -30,19 +30,17 @@ namespace employee_api.Application.ApplicationUsers.Commands.DeleteApplicationUs
 
             int id = command.Id;
 
-            var commandGetUser = new GetApplicationUserCommand(id);
-            var responseGetUser = await _mediator.Send(commandGetUser, cancellationToken);            
-            var deleteOficceLocation = responseGetUser.ApplicationUser.OfficeLocation;
+            var responseGetUser = await _mediator.Send(new GetApplicationUserCommand(id), cancellationToken);
+            if (responseGetUser.ApplicationUser == null)
+            {
+                return new DeleteApplicationUserResponse();
+            }
 
+            var deletedOfficeLocation = responseGetUser.ApplicationUser.OfficeLocation;
             var deletedUser = await _repository.DeleteApplicationUserAsync(id, cancellationToken);
-
-            var commandGetOfficeLocation = new GetLocationCommand(deleteOficceLocation);
-            var responseGetOfficeLocation = await _mediator.Send(commandGetOfficeLocation, cancellationToken);
-            var usersEachLocation = responseGetOfficeLocation.UserEachLocation;
-
-            var eventUnsLogic = new DeleteApplicationUserLogicEvent(deletedUser,usersEachLocation);
+            var responseGetOfficeLocation = await _mediator.Send(new GetLocationCommand(deletedOfficeLocation), cancellationToken);
+            var eventUnsLogic = new DeleteApplicationUserLogicEvent(deletedUser, responseGetOfficeLocation.UserEachLocation);
             await _mediator.Publish(eventUnsLogic, cancellationToken);
-
             return new DeleteApplicationUserResponse
             {
                 ApplicationUser = deletedUser

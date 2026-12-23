@@ -4,6 +4,6 @@ namespace employee_api.Application.ApplicationUsers.Queries.CheckInApplicationUs
 {
     public class CheckInApplicationUserResponse
     {
-        public Models.ApplicationUser ApplicationUser { get; set; }
+        public Models.ApplicationUser? ApplicationUser { get; set; }
     }
 }

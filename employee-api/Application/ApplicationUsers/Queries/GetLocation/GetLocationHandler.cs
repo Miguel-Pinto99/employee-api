@@ -1,8 +1,8 @@
-using MediatR;
 using employee_api.Data;
 using employee_api.Models;
+using employee_api.Persistence;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
-using employee_api.Persistance;
 
 namespace employee_api.Application.ApplicationUsers.Queries.GetLocation
 {

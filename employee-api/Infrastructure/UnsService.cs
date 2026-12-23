@@ -1,8 +1,5 @@
-using System.Collections.Generic;
-using FluentAssertions.Execution;
-using Newtonsoft.Json;
 using employee_api.Models;
-using System.Runtime.InteropServices;
+using Newtonsoft.Json;
 
 namespace employee_api.Infrastructure
 {
@@ -14,8 +11,6 @@ namespace employee_api.Infrastructure
         public AbsentEachDay _listAbsentEachDay;
         public List<Absent> _listAllAbsents;
 
-        public List<TodaySchedule> testNewListTodayToAdd;
-
         private readonly IMqttService _mqttService;
 
         public UnsService(IMqttService mqttService)
@@ -23,14 +18,14 @@ namespace employee_api.Infrastructure
             _mqttService = mqttService;
         }
 
-        public async Task CallEachCheckInAsync(List<ApplicationUser> allUsers,DateTime now, CancellationToken cancellationToken)
+        public async Task CallEachCheckInAsync(List<ApplicationUser> allUsers, DateTime now, CancellationToken cancellationToken)
         {
             foreach (var user in allUsers)
             {
-                await PublishCheckInAsync(user,now,cancellationToken);
+                await PublishCheckInAsync(user, now, cancellationToken);
             }
         }
-        public async Task PublishCheckInAsync(ApplicationUser checkInUser,DateTime now, CancellationToken cancellationToken)
+        public async Task PublishCheckInAsync(ApplicationUser checkInUser, DateTime now, CancellationToken cancellationToken)
         {
             CheckInPayLoad messageJson = new CheckInPayLoad()
             {
@@ -59,79 +54,66 @@ namespace employee_api.Infrastructure
 
         }
         public async Task DeleteTopicApplicationUserAsync(ApplicationUser deletedUser, CancellationToken cancellationToken)
-
         {
-            string payLoad = null;
-            string userId = Convert.ToString(deletedUser.Id);
-            string userOfficeLocation = Convert.ToString(deletedUser.OfficeLocation);
-            List<string> listTopics = new List<string>();
-
-            listTopics.Add($"users/{userId}/pvs/checked_in");
-            listTopics.Add($"locations/{userOfficeLocation}/pvs/mechanics");
-            listTopics.Add($"users/{userId}/pvs/schedule");
-            listTopics.Add($"users/{userId}/name");
-            listTopics.Add($"users/{userId}/pvs/schedule/shift_today");
-            listTopics.Add($"users/{userId}/pvs/schedule/absent_today");
-
-            foreach (var topic in listTopics)
+            var userTopic = $"users/{deletedUser.Id}";
+            string[] topics =
             {
-                await PublishOnTopicAsync(payLoad, topic, cancellationToken);
+                $"{userTopic}/pvs/checked_in",
+                $"locations/{deletedUser.OfficeLocation}/pvs/mechanics",
+                $"{userTopic}/pvs/schedule",
+                $"{userTopic}/name",
+                $"{userTopic}/email",
+                $"{userTopic}/employee_number",
+                $"{userTopic}/sam_account_name",
+                $"{userTopic}/pvs/schedule/shift_today",
+                $"{userTopic}/pvs/schedule/absent_today"
+            };
+
+            foreach (var topic in topics)
+            {
+                // An empty retained message removes the topic from the broker.
+                await PublishOnTopicAsync(null, topic, cancellationToken);
             }
         }
         public async Task CallEachApplicationUserAsync(List<ApplicationUser> listApplicationUsers, CancellationToken cancellationToken)
-
         {
-            try
+            foreach (var applicationUser in listApplicationUsers)
             {
-                foreach (var applicationUser in listApplicationUsers)
-                {
-                    await CallListWorkPatternAsync(applicationUser, cancellationToken);
-                }
-            }
-            catch (NullReferenceException except)
-            {
+                await CallListWorkPatternAsync(applicationUser, cancellationToken);
             }
         }
         public async Task CallListWorkPatternAsync(ApplicationUser applicationUser, CancellationToken cancellationToken)
         {
-            List<WorkPattern> listWorkPatterns = applicationUser.WorkPatterns;
+            if (applicationUser is null)
+            {
+                return;
+            }
+
             var now = DateTime.UtcNow;
-            try
+            _todayList = new List<TodaySchedule>();
+            _scheduleToWorkNow = false;
+
+            await CallEachWorkPatternAsync(applicationUser.WorkPatterns, cancellationToken);
+
+            int id = applicationUser.Id;
+            TodaySchedule? previousToday = null;
+            var newListTodayToAdd = new List<TodaySchedule>();
+
+            _todayList = _todayList.OrderBy(x => x.From).ToList();
+            foreach (var today in _todayList)
             {
-                _todayList = new List<TodaySchedule>();
-                _scheduleToWorkNow = false;
-
-                await CallEachWorkPatternAsync(listWorkPatterns, cancellationToken);
-
-                int id = applicationUser.Id;
-                bool varScheduleToWorkNow = _scheduleToWorkNow;
-                bool userAbsentToday = false;
-
-                TodaySchedule previousToday = null;
-                List<TodaySchedule> newListTodayToAdd = new List<TodaySchedule>();
-                List<Absent> listTodayAbsent = new List<Absent>();
-                _todayList = _todayList.OrderBy(x => x.From).ToList();
-
-
-                foreach (var today in _todayList)
-                {
-                    (newListTodayToAdd, previousToday) = await OverLapTodayScheduleAsync(today,previousToday,newListTodayToAdd,cancellationToken);
-                }
-
-
-                if ( (_listAbsentEachDay is not null ) & (_listAbsentEachDay.ListIds.Contains(id) ))
-                {
-                    listTodayAbsent = _listAllAbsents.FindAll(x => ((x.UserId == id) & (x.StartDate.Date == now.Date) & (x.EndDate.Date == now.Date)));
-                }
-
-                await PublishAbsentsAsync(listTodayAbsent,id, cancellationToken);
-                await PublishTodayScheduleAsync(id, newListTodayToAdd, cancellationToken);
-                await PublishScheduleToWorkNowAsync(id, varScheduleToWorkNow, cancellationToken);
+                (newListTodayToAdd, previousToday) = await OverLapTodayScheduleAsync(today, previousToday, newListTodayToAdd, cancellationToken);
             }
-            catch
+
+            var listTodayAbsent = new List<Absent>();
+            if (_listAbsentEachDay is not null && _listAbsentEachDay.ListIds.Contains(id))
             {
-
+                listTodayAbsent = _listAllAbsents.FindAll(x => x.UserId == id && x.StartDate.Date == now.Date && x.EndDate.Date == now.Date);
             }
+
+            await PublishAbsentsAsync(listTodayAbsent, id, cancellationToken);
+            await PublishTodayScheduleAsync(id, newListTodayToAdd, cancellationToken);
+            await PublishScheduleToWorkNowAsync(id, _scheduleToWorkNow, cancellationToken);
         }
         public async Task CallEachWorkPatternAsync(List<WorkPattern> listWorkPatterns, CancellationToken cancellationToken)
         {
@@ -145,7 +127,7 @@ namespace employee_api.Infrastructure
                         await CallListWorkPatternPartAsync(workPattern, cancellationToken);
                 }
 
-            };
+            }
         }
         public async Task CallListWorkPatternPartAsync(WorkPattern workPattern, CancellationToken cancellationToken)
         {
@@ -165,7 +147,7 @@ namespace employee_api.Infrastructure
                     newListWorkPatternParts = await CheckIfPartSplitAsync(listWorkPatternParts, _listAllAbsents, userId, cancellationToken);
                 }
                 await CallEachWorkPatternPartAsync(newListWorkPatternParts, cancellationToken);
-            };
+            }
         }
         public async Task CallEachWorkPatternPartAsync(List<WorkPatternPart> listWorkPatternParts, CancellationToken cancellationToken)
 
@@ -180,8 +162,7 @@ namespace employee_api.Infrastructure
             }
 
         }
-        public async Task ScheduledToWorkNowAsync(WorkPatternPart workPatternPart, CancellationToken cancellationToken)
-
+        public Task ScheduledToWorkNowAsync(WorkPatternPart workPatternPart, CancellationToken cancellationToken)
         {
             TimeSpan startTime = workPatternPart.StartTime;
             TimeSpan? endTime = workPatternPart.EndTime;
@@ -193,9 +174,11 @@ namespace employee_api.Infrastructure
             {
                 _scheduleToWorkNow = true;
             }
-        }
-        public async Task ScheduledTodayAsync(WorkPatternPart workPatternPart, CancellationToken cancellationToken)
 
+            return Task.CompletedTask;
+        }
+
+        public Task ScheduledTodayAsync(WorkPatternPart workPatternPart, CancellationToken cancellationToken)
         {
             DayOfWeek dayOfWeekToday = DateTime.Today.DayOfWeek;
             TodaySchedule messageJson = new TodaySchedule()
@@ -218,8 +201,11 @@ namespace employee_api.Infrastructure
             {
                 _todayList.Add(messageJson);
             }
+
+            return Task.CompletedTask;
         }
-        private async Task<bool> CheckIfInsideWorkPatternAsync(WorkPattern workPattern, CancellationToken cancellationToken)
+
+        private Task<bool> CheckIfInsideWorkPatternAsync(WorkPattern workPattern, CancellationToken cancellationToken)
         {
             DateTime today = DateTime.Today.Date;
             DateTime beginWorkPattern = workPattern.StartDate.Date;
@@ -235,7 +221,7 @@ namespace employee_api.Infrastructure
                 insideWorkPattern = false;
             }
 
-            return insideWorkPattern;
+            return Task.FromResult(insideWorkPattern);
 
         }
         public async Task CheckTodayAbsentsAsync(List<Absent> listAllAbsents, CancellationToken cancellationToken)
@@ -245,7 +231,7 @@ namespace employee_api.Infrastructure
             DayOfWeek todayDayOfWeek = DateTime.UtcNow.DayOfWeek;
             var utcNow = DateTime.UtcNow;
 
-            List<Absent> absentsChecked = await CheckIfAbsentNeedsSplitAsync(listAllAbsents,utcNow, cancellationToken);
+            List<Absent> absentsChecked = await CheckIfAbsentNeedsSplitAsync(listAllAbsents, utcNow, cancellationToken);
 
             List<AbsentEachDay> absentEachDay = listAllAbsents
                .GroupBy(p => p.StartDate.DayOfYear)
@@ -257,14 +243,14 @@ namespace employee_api.Infrastructure
 
             if (_listAbsentEachDay is null)
             {
-                var absentEachDayEmpty = new AbsentEachDay(todayDayOfYear,new List<int>());
+                var absentEachDayEmpty = new AbsentEachDay(todayDayOfYear, new List<int>());
                 _listAbsentEachDay = absentEachDayEmpty;
             }
 
             _listAllAbsents = listAllAbsents;
 
         }
-        public async Task<List<Absent>> CheckIfAbsentNeedsSplitAsync(List<Absent> listAllAbsents,DateTime utcNow, CancellationToken cancellationToken)
+        public Task<List<Absent>> CheckIfAbsentNeedsSplitAsync(List<Absent> listAllAbsents, DateTime utcNow, CancellationToken cancellationToken)
         {
 
             int todayDayOfYear = utcNow.DayOfYear;
@@ -306,7 +292,7 @@ namespace employee_api.Infrastructure
                 }
 
             }
-            return newListAllAbsents;
+            return Task.FromResult(newListAllAbsents);
 
         }
         public async Task<List<WorkPatternPart>> CheckIfPartSplitAsync(List<WorkPatternPart> listWorkPatternParts, List<Absent> absents, int userId, CancellationToken cancellationToken)
@@ -360,7 +346,7 @@ namespace employee_api.Infrastructure
             Absent absent = listAbsentToday[indexAbsent];
             TimeSpan startAbsent = absent.StartDate.TimeOfDay;
             TimeSpan endAbsent = absent.EndDate.TimeOfDay;
- 
+
 
             newListWorkPatternPartFOR.Clear();
             foreach (var part in newListWorkPatternPartToAdd)
@@ -403,7 +389,7 @@ namespace employee_api.Infrastructure
                         Day = part.Day,
                         StartTime = endAbsent,
                         EndTime = endPart,
-                     };
+                    };
                     newListWorkPatternPartToAdd.Add(partSplit1);
                     newListWorkPatternPartToAdd.Add(partSplit2);
                 }
@@ -429,7 +415,7 @@ namespace employee_api.Infrastructure
                 return newListWorkPatternPartToAdd;
             }
         }
-        public async Task<(List<TodaySchedule>, TodaySchedule)> OverLapTodayScheduleAsync(TodaySchedule today, TodaySchedule previousToday, List<TodaySchedule> newListTodayToAdd, CancellationToken cancellationToken)
+        public Task<(List<TodaySchedule>, TodaySchedule)> OverLapTodayScheduleAsync(TodaySchedule today, TodaySchedule previousToday, List<TodaySchedule> newListTodayToAdd, CancellationToken cancellationToken)
         {
             var from = today.From;
             var till = today.Till;
@@ -438,7 +424,7 @@ namespace employee_api.Infrastructure
             {
                 newListTodayToAdd.Add(today);
                 previousToday = today;
-                return (newListTodayToAdd, previousToday);
+                return Task.FromResult<(List<TodaySchedule>, TodaySchedule)>((newListTodayToAdd, previousToday));
             }
 
             var fromPrevious = previousToday.From;
@@ -462,7 +448,7 @@ namespace employee_api.Infrastructure
                 newListTodayToAdd.Add(today);
                 previousToday = today;
             }
-            return (newListTodayToAdd,previousToday);
+            return Task.FromResult<(List<TodaySchedule>, TodaySchedule)>((newListTodayToAdd, previousToday));
         }
         public async Task PostAllLocationAsync(List<UsersEachLocation> location, CancellationToken cancellationToken)
         {
@@ -471,18 +457,11 @@ namespace employee_api.Infrastructure
         }
         public async Task PublishScheduleToWorkNowAsync(int id, bool varScheduleToWorkNow, CancellationToken cancellationToken)
         {
-            SchedulePayLoad workNow = new SchedulePayLoad();
-            if (varScheduleToWorkNow is true)
+            var workNow = new SchedulePayLoad
             {
-                workNow.Value = true;
-                workNow.Timestamp = DateTime.UtcNow;
-
-            }
-            else
-            {
-                workNow.Value = false;
-                workNow.Timestamp = DateTime.UtcNow;
-            }
+                Value = varScheduleToWorkNow,
+                Timestamp = DateTime.UtcNow
+            };
 
             string messageJson = JsonConvert.SerializeObject(workNow);
             string topic = $"users/{Convert.ToString(id)}/pvs/schedule";
@@ -510,10 +489,10 @@ namespace employee_api.Infrastructure
             string topic = $"locations/{Convert.ToString(officeLocationId)}/pvs/mechanics";
             await PublishOnTopicAsync(combinedPayLoad, topic, cancellationToken);
         }
-        public async Task PublishAbsentsAsync(List<Absent> listTodayAbsent,int id, CancellationToken cancellationToken)
+        public async Task PublishAbsentsAsync(List<Absent> listTodayAbsent, int id, CancellationToken cancellationToken)
 
         {
-            List<AbsentPayLoad> listPayload= new List<AbsentPayLoad>();
+            List<AbsentPayLoad> listPayload = new List<AbsentPayLoad>();
 
             foreach (var todayAbsent in listTodayAbsent)
             {
@@ -537,8 +516,7 @@ namespace employee_api.Infrastructure
             await PublishOnTopicAsync(combinedPayLoad, topic, cancellationToken);
         }
 
-        private Task PublishOnTopicAsync(string payLoad, string topic, CancellationToken cancellationToken)        
+        private Task PublishOnTopicAsync(string payLoad, string topic, CancellationToken cancellationToken)
             => _mqttService.PublishOnTopicAsync(payLoad, topic, cancellationToken);
     }
 }
-

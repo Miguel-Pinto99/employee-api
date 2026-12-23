@@ -1,11 +1,11 @@
-using FluentAssertions.Specialized;
+using employee_api.Application.ApplicationUsers.Queries.CheckInApplicationUser;
+using employee_api.Events.UnsEvents;
+using employee_api.Persistence;
 using FluentAssertions;
+using FluentAssertions.Specialized;
 using MediatR;
 using Moq;
 using Xunit;
-using employee_api.Persistance;
-using employee_api.Application.ApplicationUsers.Queries.CheckInApplicationUser;
-using employee_api.Events.UnsEvents;
 
 namespace employee_api.Tests.Application.ApplicationUsers.Commands.CheckInApplicationUser
 {
@@ -43,7 +43,7 @@ namespace employee_api.Tests.Application.ApplicationUsers.Commands.CheckInApplic
             var applicationUser = new employee_api.Models.ApplicationUser
             {
                 Id = 1,
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 CheckedIn = true,
                 OfficeLocation = "1",
                 WorkPatterns = new List<employee_api.Models.WorkPattern>()

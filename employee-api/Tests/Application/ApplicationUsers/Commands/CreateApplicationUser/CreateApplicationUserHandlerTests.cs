@@ -1,11 +1,11 @@
-using FluentAssertions.Specialized;
+using employee_api.Application.ApplicationUsers.Commands.CreateApplicationUser;
+using employee_api.Events.UnsLogicEvents;
+using employee_api.Persistence;
 using FluentAssertions;
+using FluentAssertions.Specialized;
 using MediatR;
 using Moq;
 using Xunit;
-using employee_api.Persistance;
-using employee_api.Application.ApplicationUsers.Commands.CreateApplicationUser;
-using employee_api.Events.UnsLogicEvents;
 
 namespace employee_api.Tests.Application.ApplicationUsers.Commands.CreateApplicationUser
 {
@@ -43,7 +43,7 @@ namespace employee_api.Tests.Application.ApplicationUsers.Commands.CreateApplica
             var applicationUser = new employee_api.Models.ApplicationUser
             {
                 Id = 1,
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 CheckedIn = true,
                 OfficeLocation = "1",
                 WorkPatterns = new List<employee_api.Models.WorkPattern>()
@@ -58,7 +58,7 @@ namespace employee_api.Tests.Application.ApplicationUsers.Commands.CreateApplica
 
             var command = new CreateApplicationUserCommand(1, new CreateApplicationUserCommandBody
             {
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 OfficeLocation = "1"
             });
 

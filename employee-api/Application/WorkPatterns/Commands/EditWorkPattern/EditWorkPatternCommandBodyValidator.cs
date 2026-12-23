@@ -1,6 +1,6 @@
-using FluentValidation;
 using employee_api.Application.ApplicationUsers.Queries.EditWorkPatterm;
 using employee_api.Models;
+using FluentValidation;
 
 namespace employee_api.Application.WorkPatterns.Commands.EditWorkPattern;
 

@@ -1,9 +1,9 @@
 using employee_api.Application.Absent.Commands.DeleteAbsent;
+using employee_api.Application.Absent.Commands.EditAbsent;
+using employee_api.Application.Absents.Commands.EditAbsent;
+using employee_api.Application.ApplicationUsers.Queries.EditWorkPatterm;
 using FluentValidation.TestHelper;
 using Xunit;
-using employee_api.Application.Absent.Commands.EditAbsent;
-using employee_api.Application.ApplicationUsers.Queries.EditWorkPatterm;
-using employee_api.Application.Absents.Commands.EditAbsent;
 
 namespace employee_api.Tests.Application.Absents.Commands.EditAbsent
 {
@@ -79,6 +79,3 @@ namespace employee_api.Tests.Application.Absents.Commands.EditAbsent
         }
     }
 }
-
-
-

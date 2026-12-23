@@ -1,12 +1,12 @@
-using MediatR;
-using employee_api.Data;
-using employee_api.Models;
-using Microsoft.EntityFrameworkCore;
 using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using employee_api.Persistance;
+using employee_api.Data;
+using employee_api.Models;
+using employee_api.Persistence;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace employee_api.Application.Absent.Queries.GetAllAbsent
 {

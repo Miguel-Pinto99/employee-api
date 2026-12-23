@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 
 namespace employee_api.Application.ApplicationUsers.Queries.GetAllApplicationUser
 {

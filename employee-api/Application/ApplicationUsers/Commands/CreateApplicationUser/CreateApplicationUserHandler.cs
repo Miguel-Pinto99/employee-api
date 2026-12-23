@@ -1,6 +1,6 @@
-using MediatR;
-using employee_api.Persistance;
 using employee_api.Events.UnsLogicEvents;
+using employee_api.Persistence;
+using MediatR;
 
 namespace employee_api.Application.ApplicationUsers.Commands.CreateApplicationUser
 {
@@ -9,7 +9,7 @@ namespace employee_api.Application.ApplicationUsers.Commands.CreateApplicationUs
         private readonly IApplicationUsersRepository _repository;
         private readonly IMediator _mediator;
 
-        public CreateApplicationUserHandler(IApplicationUsersRepository repository, 
+        public CreateApplicationUserHandler(IApplicationUsersRepository repository,
             IMediator mediator)
         {
             _repository = repository;
@@ -35,8 +35,10 @@ namespace employee_api.Application.ApplicationUsers.Commands.CreateApplicationUs
 
             var createdUser = await _repository.CreateApplicationUserAsync(user, cancellationToken);
 
-            var eventUnsLogic = new CreateApplicationUserLogicEvent(createdUser);
-            await _mediator.Publish(eventUnsLogic, cancellationToken);
+            if (createdUser != null)
+            {
+                await _mediator.Publish(new CreateApplicationUserLogicEvent(createdUser), cancellationToken);
+            }
 
             return new CreateApplicationUserResponse
             {

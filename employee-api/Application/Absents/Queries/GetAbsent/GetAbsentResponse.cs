@@ -4,6 +4,6 @@ namespace employee_api.Application.Absent.Queries.GetAbsent
 {
     public class GetAbsentResponse
     {
-        public Models.Absent Absent { get; set; }
+        public Models.Absent? Absent { get; set; }
     }
 }

@@ -1,4 +1,3 @@
-using MediatR;
 using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 using employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
 using employee_api.Events;
@@ -6,7 +5,8 @@ using employee_api.Events.UnsEvents;
 using employee_api.Events.UnsLogicEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
-using employee_api.Persistance;
+using employee_api.Persistence;
+using MediatR;
 
 namespace employee_api.Application.WorkPatterns.Commands.DeleteWorkPattern
 {
@@ -32,8 +32,10 @@ namespace employee_api.Application.WorkPatterns.Commands.DeleteWorkPattern
 
             var id = command.Id;
             var deletedWorkPattern = await _repository.DeleteWorkPatternAsync(id, cancellationToken);
-            var eventPublishWorkPattern = new DeleteWorkPatternLogicEvent(deletedWorkPattern);
-            await _mediator.Publish(eventPublishWorkPattern, cancellationToken);
+            if (deletedWorkPattern != null)
+            {
+                await _mediator.Publish(new DeleteWorkPatternLogicEvent(deletedWorkPattern), cancellationToken);
+            }
 
 
             return new DeleteWorkPatternResponse

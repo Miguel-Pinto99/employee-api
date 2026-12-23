@@ -1,12 +1,12 @@
-using FluentAssertions.Specialized;
+using employee_api.Application.Absent.Commands.EditAbsent;
+using employee_api.Application.ApplicationUsers.Queries.EditWorkPatterm;
+using employee_api.Events.AbsentLogicEvents;
+using employee_api.Persistence;
 using FluentAssertions;
+using FluentAssertions.Specialized;
 using MediatR;
 using Moq;
-using employee_api.Application.Absent.Commands.EditAbsent;
-using employee_api.Persistance;
 using Xunit;
-using employee_api.Events.AbsentLogicEvents;
-using employee_api.Application.ApplicationUsers.Queries.EditWorkPatterm;
 
 namespace employee_api.Tests.Application.Absents.Commands.EditAbsent
 {

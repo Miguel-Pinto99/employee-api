@@ -1,6 +1,6 @@
-using FluentValidation.TestHelper;
 using employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
 using employee_api.Models;
+using FluentValidation.TestHelper;
 using Xunit;
 
 namespace employee_api.Tests.Application.WorkPatterns.Commands.CreateWorkPattern
@@ -64,4 +64,3 @@ namespace employee_api.Tests.Application.WorkPatterns.Commands.CreateWorkPattern
 
     }
 }
-

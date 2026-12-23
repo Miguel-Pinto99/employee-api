@@ -1,11 +1,11 @@
-using FluentAssertions.Specialized;
+using employee_api.Application.ApplicationUsers.Queries.CheckOutApplicationUser;
+using employee_api.Events.UnsEvents;
+using employee_api.Persistence;
 using FluentAssertions;
+using FluentAssertions.Specialized;
 using MediatR;
 using Moq;
 using Xunit;
-using employee_api.Persistance;
-using employee_api.Application.ApplicationUsers.Queries.CheckOutApplicationUser;
-using employee_api.Events.UnsEvents;
 
 namespace employee_api.Tests.Application.ApplicationUsers.Commands.CheckOutApplicationUser
 {
@@ -43,7 +43,7 @@ namespace employee_api.Tests.Application.ApplicationUsers.Commands.CheckOutAppli
             var applicationUser = new employee_api.Models.ApplicationUser
             {
                 Id = 1,
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 CheckedIn = true,
                 OfficeLocation = "1",
                 WorkPatterns = new List<employee_api.Models.WorkPattern>()
@@ -69,7 +69,7 @@ namespace employee_api.Tests.Application.ApplicationUsers.Commands.CheckOutAppli
                 .Verify(x => x.Publish(It.IsAny<PublishCheckInEvent>(), CancellationToken.None), Times.Once);
 
             _applicationUserRepositoryMock
-                .Verify(x => x.CheckOutApplicationUserAsync(It.IsAny<int>(),CancellationToken.None), Times.Once);
+                .Verify(x => x.CheckOutApplicationUserAsync(It.IsAny<int>(), CancellationToken.None), Times.Once);
         }
     }
 }

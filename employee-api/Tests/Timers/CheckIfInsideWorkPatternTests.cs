@@ -1,6 +1,6 @@
-using FluentAssertions;
 using employee_api.Models;
 using employee_api.Timers;
+using FluentAssertions;
 using Xunit;
 
 namespace employee_api.Tests.Timers
@@ -263,4 +263,3 @@ namespace employee_api.Tests.Timers
 
     }
 }
-

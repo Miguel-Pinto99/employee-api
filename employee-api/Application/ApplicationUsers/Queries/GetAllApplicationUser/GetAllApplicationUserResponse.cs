@@ -4,6 +4,6 @@ namespace employee_api.Application.ApplicationUsers.Queries.GetAllApplicationUse
 {
     public class GetAllApplicationUserResponse
     {
-        public List<Models.ApplicationUser> listApplicationUser { get; set; }
+        public List<Models.ApplicationUser>? listApplicationUser { get; set; }
     }
 }

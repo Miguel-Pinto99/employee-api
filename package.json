@@ -4,10 +4,10 @@
   "description": "Employee API with .NET and Husky pre-commit hooks",
   "private": true,
   "scripts": {
-    "prepare": "husky install",
-    "format": "dotnet format"
+    "prepare": "husky",
+    "format": "dotnet format employee-api.sln"
   },
   "devDependencies": {
     "husky": "^9.0.11"
   }
-} 
+}

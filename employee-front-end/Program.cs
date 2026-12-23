@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();
 builder.Services.AddSingleton<UnsService>();
+builder.Services.AddHostedService(services => services.GetRequiredService<UnsService>());
 builder.Services.AddSingleton<UnsEvents>();
 
 var app = builder.Build();
@@ -28,5 +29,7 @@ app.UseAuthorization();
 
 app.MapRazorPages();
 app.MapBlazorHub();
+// Lets the location pages be opened or refreshed directly.
+app.MapFallbackToPage("/_Host");
 
 app.Run();

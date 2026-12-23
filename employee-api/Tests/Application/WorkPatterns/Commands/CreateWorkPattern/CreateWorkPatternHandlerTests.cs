@@ -1,12 +1,12 @@
-using FluentAssertions.Specialized;
+using employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
+using employee_api.Events.UnsLogicEvents;
+using employee_api.Infrastructure;
+using employee_api.Persistence;
 using FluentAssertions;
+using FluentAssertions.Specialized;
 using MediatR;
 using Moq;
 using Xunit;
-using employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
-using employee_api.Persistance;
-using employee_api.Events.UnsLogicEvents;
-using employee_api.Infrastructure;
 
 namespace employee_api.Tests.Application.WorkPatterns.Commands.CreateWorkPattern
 {
@@ -14,15 +14,13 @@ namespace employee_api.Tests.Application.WorkPatterns.Commands.CreateWorkPattern
     {
         private readonly Mock<IWorkPatternRepository> _workPatternRepositoryMock;
         private readonly Mock<IMediator> _mediatorMock;
-        private readonly Mock<IUnsService> _unsServiceMock;
         private readonly CreateWorkPatternHandler _handler;
 
         public CreateWorkPatternHandlerTests()
         {
             _workPatternRepositoryMock = new Mock<IWorkPatternRepository>(MockBehavior.Strict);
             _mediatorMock = new Mock<IMediator>(MockBehavior.Strict);
-            _unsServiceMock = new Mock<IUnsService>(MockBehavior.Strict);
-            _handler = new CreateWorkPatternHandler(_workPatternRepositoryMock.Object, _mediatorMock.Object,_unsServiceMock.Object);
+            _handler = new CreateWorkPatternHandler(_workPatternRepositoryMock.Object, _mediatorMock.Object);
         }
 
         [Fact(DisplayName = "Handle should throw ArgumentNullException when command is not set")]
@@ -43,10 +41,10 @@ namespace employee_api.Tests.Application.WorkPatterns.Commands.CreateWorkPattern
             var workPattern = new employee_api.Models.WorkPattern
             {
                 UserId = 1,
-                Id= new Guid(),
-                StartDate = new DateTime(2022,1,1,0,0,0),
-                EndDate =  new DateTime(2023,1,1,0,0,0),
-                
+                Id = new Guid(),
+                StartDate = new DateTime(2022, 1, 1, 0, 0, 0),
+                EndDate = new DateTime(2023, 1, 1, 0, 0, 0),
+
             };
 
             _workPatternRepositoryMock

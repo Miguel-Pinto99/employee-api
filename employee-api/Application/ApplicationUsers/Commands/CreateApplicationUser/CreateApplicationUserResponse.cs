@@ -4,6 +4,6 @@ namespace employee_api.Application.ApplicationUsers.Commands.CreateApplicationUs
 {
     public class CreateApplicationUserResponse
     {
-        public Models.ApplicationUser ApplicationUser { get; set; }
+        public Models.ApplicationUser? ApplicationUser { get; set; }
     }
 }

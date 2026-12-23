@@ -1,29 +1,6 @@
-﻿@page "/"
-
-@using employee_front_end.Infrastructure;
-@using employee_front_end.Model;
-@using Microsoft.AspNetCore.Http.Extensions;
-@inherits LayoutComponentBase
-@inject UnsService _unsService
-
-
+@page "/"
 <PageTitle>PVS Employee Dashboard</PageTitle>
 
-
-@if (_isInitComplete is false)
-{
-    <p style="
-            font-weight: 900;
-            font-family: 'Trebuchet MS', sans-serif;
-            color: #1f4284;
-            font-size: 125px;
-            text-align:center;
-            position:absolute;
-            left:75vh;
-            bottom: 40vh;"><em>Loading...</em></p>
-}
-else
-{
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
@@ -34,7 +11,7 @@ else
             height: 100vh;
             width: 190vh;
             background-position: center;
-            
+
 
         }
 
@@ -100,41 +77,18 @@ else
 
     </style>
 </head>
+
 <div class="background">
-    <a class="btn buttonUdenhout" href='@string.Format("https://localhost:7212/{0}","Udenhout")'>
+    <a class="btn buttonUdenhout" href="/Udenhout">
         <span class="tooltiptext">Udenhout</span>
     </a>
-    <a class="btn buttonSittard" href='@string.Format("https://localhost:7212/{0}","Sittard")'>
+    <a class="btn buttonSittard" href="/Sittard">
         <span class="tooltiptext">Sittard</span>
     </a>
-    <a class="btn buttonDeurne" href='@string.Format("https://localhost:7212/{0}","Deurne")'>
+    <a class="btn buttonDeurne" href="/Deurne">
         <span class="tooltiptext">Deurne</span>
     </a>
-    
-    <img style="
-            position: relative;
-            width: 44vh;
-            height: 8vh;"
-         src="logo/Hoppenbrouwers-Techniek-logo-square.png">
 
+    <img style="position: relative; width: 44vh; height: 8vh;"
+         src="logo/hoppenbrouwers-techniek-logo-square.png">
 </div>
-}
-
-
-@code {
-    private bool _isInitComplete = false;
-
-    public List<ApplicationUser> _listApplicationUsers = new List<ApplicationUser>();
-    public List<UsersEachLocation> _listLocations = new List<UsersEachLocation>();
-
-    protected override async Task OnInitializedAsync()
-    {
-        _listLocations = await _unsService.SubscribeLocationsAsync(CancellationToken.None);
-        _listApplicationUsers = await _unsService.SubscribeUsersAsync(CancellationToken.None);
-
-
-        _isInitComplete = true;
-
-
-    }
-}

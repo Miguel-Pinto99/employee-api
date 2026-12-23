@@ -1,10 +1,10 @@
-using MediatR;
 using employee_api.Application.Absent.Queries.GetAllAbsent;
 using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 using employee_api.Events.AbsentLogicEvents;
 using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
 using employee_api.Timers;
+using MediatR;
 
 namespace employee_api.Application.EventHandlers.AbsentLogic
 {
@@ -34,6 +34,11 @@ namespace employee_api.Application.EventHandlers.AbsentLogic
 
             var commandGetApplicationUser = new GetApplicationUserCommand(absent.UserId);
             var gotApplicationUser = await _mediator.Send(commandGetApplicationUser, cancellationToken);
+
+            if (gotApplicationUser.ApplicationUser == null)
+            {
+                return;
+            }
 
             var commandGetAllAbsent = new GetAllAbsentCommand();
             var gotAllAbsentUsers = await _mediator.Send(commandGetAllAbsent, cancellationToken);

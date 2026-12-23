@@ -1,5 +1,5 @@
-using MediatR;
 using employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
+using MediatR;
 
 namespace employee_api.Application.WorkPatterns.Commands.DeleteWorkPattern
 {

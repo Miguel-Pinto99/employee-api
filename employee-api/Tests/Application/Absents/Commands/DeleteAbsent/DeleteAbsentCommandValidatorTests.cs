@@ -28,4 +28,3 @@ namespace employee_api.Tests.Application.Absents.Commands.DeleteAbsent
         }
     }
 }
-

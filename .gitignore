@@ -1,74 +1,23 @@
-# .NET Core build folders
-bin/
-obj/
-
-# Visual Studio files
-.vs/
-*.user
-*.userosscache
-*.suo
-*.userprefs
-
-# Build results
-[Dd]ebug/
-[Dd]ebugPublic/
-[Rr]elease/
-[Rr]eleases/
-x64/
-x86/
-[Aa][Rr][Mm]/
-[Aa][Rr][Mm]64/
-bld/
+# .NET build output
 [Bb]in/
 [Oo]bj/
-[Ll]og/
-[Ll]ogs/
 
-# Visual Studio Code
+# IDE and user files
+.vs/
 .vscode/
 *.code-workspace
-
-# Assembly Info files
-*.AssemblyInfo.cs
-*.AssemblyInfo.vb
-
-# NuGet Packages
-*.nupkg
-# NuGet Symbol Packages
-*.snupkg
-# The packages folder can be ignored because of Package Restore
-**/[Pp]ackages/*
-# except build/, which is used as an MSBuild target.
-!**/[Pp]ackages/build/
-
-# User-specific files
-*.rsuser
-*.suo
 *.user
-*.userosscache
-*.sln.docstates
+*.suo
 
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+# Test, coverage and mutation reports
+TestResults/
+BuildReports/
+StrykerOutput/
+coverage-report/
 
-# Employee Front-End
-/employee-front-end/bin/
+# Local database, created by the API at startup
+*.db
+*.db-shm
+*.db-wal
+
+node_modules/

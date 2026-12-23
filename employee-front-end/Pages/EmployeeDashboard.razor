@@ -1,45 +1,26 @@
-﻿@page "/employee-dashboard"
-@using static Microsoft.AspNetCore.Components.Web.PageTitle
-@using employee_front_end.Infrastructure
-@using employee_front_end.Model
+@page "/employee-dashboard"
 @inject UnsService _unsService
 
 <h1>Employee Dashboard</h1>
 
-@if (listApplicationUsers == null)
-{
-    <p><em>Loading...</em></p>
-}
-else
-{
-    <table class="table">
-        <thead>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Checked-In</th>
+            <th>Scheduled to work now</th>
+            <th>Today shift</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var applicationUser in _unsService.GetUsers())
+        {
             <tr>
-                <th>Id</th>
-                <th>Checked-In</th>
-                <th>Scheduled to work today</th>
-                <th>Today shift</th>
+                <td>@applicationUser.Id</td>
+                <td>@applicationUser.Checked_In</td>
+                <td>@applicationUser.ScheduleWorkNow</td>
+                <td>@applicationUser.TodayShift.From - @applicationUser.TodayShift.Till</td>
             </tr>
-        </thead>
-        <tbody>
-            @foreach (var applicationUser in listApplicationUsers)
-            {
-                <tr>
-                    <td>@applicationUser.Id</td>
-                    <td>@applicationUser.Checked_In</td>
-                    <td>@applicationUser.ScheduleWorkToday</td>
-                    <td>@applicationUser.TodayShift</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-
-@code {
-    public List<ApplicationUser> listApplicationUsers = new List<ApplicationUser>();
-
-    protected override async Task OnInitializedAsync()
-    {
-        listApplicationUsers = await _unsService.SubscribeUsersAsync(CancellationToken.None);
-    }
-}
+        }
+    </tbody>
+</table>

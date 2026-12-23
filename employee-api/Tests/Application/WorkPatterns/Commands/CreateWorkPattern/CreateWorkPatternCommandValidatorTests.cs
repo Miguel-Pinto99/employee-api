@@ -1,6 +1,6 @@
-using FluentValidation.TestHelper;
 using employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
 using employee_api.Models;
+using FluentValidation.TestHelper;
 using Xunit;
 
 namespace employee_api.Tests.Application.WorkPatterns.Commands.CreateWorkPattern
@@ -50,7 +50,7 @@ namespace employee_api.Tests.Application.WorkPatterns.Commands.CreateWorkPattern
         public void StartDateLowerThanEndDate_ShouldNotHaveError()
         {
             var createWorkPatternCommandBody = new CreateWorkPatternCommandBody();
-            createWorkPatternCommandBody.StartDate = new DateTime(2022,1,1,0,0,0);
+            createWorkPatternCommandBody.StartDate = new DateTime(2022, 1, 1, 0, 0, 0);
             createWorkPatternCommandBody.EndDate = new DateTime(2023, 1, 1, 0, 0, 0);
             createWorkPatternCommandBody.Parts = new List<employee_api.Models.WorkPatternPart>();
             var command = new CreateWorkPatternCommand(2, createWorkPatternCommandBody);
@@ -81,4 +81,3 @@ namespace employee_api.Tests.Application.WorkPatterns.Commands.CreateWorkPattern
 
     }
 }
-

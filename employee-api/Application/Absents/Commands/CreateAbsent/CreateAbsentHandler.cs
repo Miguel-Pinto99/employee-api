@@ -1,7 +1,7 @@
-using MediatR;
-using employee_api.Infrastructure;
-using employee_api.Persistance;
 using employee_api.Events.AbsentLogicEvents;
+using employee_api.Infrastructure;
+using employee_api.Persistence;
+using MediatR;
 
 namespace employee_api.Application.Absent.Commands.CreateAbsent
 {
@@ -47,12 +47,14 @@ namespace employee_api.Application.Absent.Commands.CreateAbsent
             Models.Absent createdAbsent = await _repository
                 .CreateAbsentAsync(absent, cancellationToken);
 
-            var eventPublishAbsent = new AbsentLogicEvent(createdAbsent);
-            await _mediator.Publish(eventPublishAbsent, cancellationToken);
+            if (createdAbsent != null)
+            {
+                await _mediator.Publish(new AbsentLogicEvent(createdAbsent), cancellationToken);
+            }
 
             return new CreateAbsentResponse
             {
-                Absent = absent
+                Absent = createdAbsent
             };
         }
     }

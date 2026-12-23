@@ -1,10 +1,10 @@
-using FluentAssertions.Specialized;
-using FluentAssertions;
-using Moq;
-using employee_api.Persistance;
-using Xunit;
 using employee_api.Application.WorkPatterns.Queries.GetWorkPattern;
+using employee_api.Persistence;
+using FluentAssertions;
+using FluentAssertions.Specialized;
 using MediatR;
+using Moq;
+using Xunit;
 
 namespace employee_api.Tests.Application.WorkPatterns.Queries.GetWorkPattern
 {

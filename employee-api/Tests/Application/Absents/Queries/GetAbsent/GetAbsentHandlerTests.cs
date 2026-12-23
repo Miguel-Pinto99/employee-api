@@ -1,11 +1,11 @@
-using FluentAssertions.Specialized;
+using employee_api.Application.Absent.Queries.GetAbsent;
+using employee_api.Events.AbsentLogicEvents;
+using employee_api.Persistence;
 using FluentAssertions;
+using FluentAssertions.Specialized;
 using MediatR;
 using Moq;
-using employee_api.Persistance;
 using Xunit;
-using employee_api.Events.AbsentLogicEvents;
-using employee_api.Application.Absent.Queries.GetAbsent;
 
 namespace employee_api.Tests.Application.Absents.Queries.GetAbsent
 {

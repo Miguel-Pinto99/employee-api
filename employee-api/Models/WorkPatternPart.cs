@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 
 namespace employee_api.Models
 {
@@ -13,6 +13,3 @@ namespace employee_api.Models
         public TimeSpan EndTime { get; set; }
     }
 }
-
-
-

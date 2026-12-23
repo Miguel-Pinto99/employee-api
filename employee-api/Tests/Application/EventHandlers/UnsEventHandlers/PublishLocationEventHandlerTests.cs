@@ -1,15 +1,15 @@
-using FluentAssertions.Specialized;
-using FluentAssertions;
-using MediatR;
-using Moq;
+using System.Diagnostics;
+using System.Net.NetworkInformation;
 using employee_api.Application.Uns.EventHandlers;
 using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
-using employee_api.Persistance;
+using employee_api.Persistence;
 using employee_api.Timers;
-using System.Diagnostics;
-using System.Net.NetworkInformation;
+using FluentAssertions;
+using FluentAssertions.Specialized;
+using MediatR;
+using Moq;
 using Xunit;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
@@ -51,7 +51,7 @@ namespace employee_api.Tests.Application.EventHandlers.UnsEventHandlers
             _unsServiceMock.Setup(x => x.PublishLocationAsync(It.IsAny<UsersEachLocation>(), It.IsAny<string>(), CancellationToken.None))
                 .Returns(Task.CompletedTask);
 
-            var command = new PublishLocationEvent(new UsersEachLocation("1", new List<int>{1,2,3}),"1");
+            var command = new PublishLocationEvent(new UsersEachLocation("1", new List<int> { 1, 2, 3 }), "1");
 
             // Act
             await _handler.Handle(command, CancellationToken.None);

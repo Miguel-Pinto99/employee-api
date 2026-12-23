@@ -1,7 +1,3 @@
-using FluentAssertions.Specialized;
-using FluentAssertions;
-using MediatR;
-using Moq;
 using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 using employee_api.Application.ApplicationUsers.Queries.GetLocation;
 using employee_api.Application.Uns.UnsLogicEventHandlers;
@@ -9,6 +5,10 @@ using employee_api.Events.UnsEvents;
 using employee_api.Events.UnsLogicEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
+using FluentAssertions;
+using FluentAssertions.Specialized;
+using MediatR;
+using Moq;
 using Xunit;
 
 namespace employee_api.Tests.Application.EventHandlers.UnsLogicEventHandlers
@@ -68,7 +68,7 @@ namespace employee_api.Tests.Application.EventHandlers.UnsLogicEventHandlers
             var applicationUser = new ApplicationUser
             {
                 Id = 1,
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 CheckedIn = true,
                 OfficeLocation = "1",
                 WorkPatterns = listWorkPatterns
@@ -96,7 +96,7 @@ namespace employee_api.Tests.Application.EventHandlers.UnsLogicEventHandlers
             _mediatorMock.Setup(x => x.Publish(It.IsAny<RemoveTimerEvent>(), CancellationToken.None))
                 .Returns(Task.CompletedTask);
 
-            var command = new DeleteApplicationUserLogicEvent(applicationUser,usersEachLocation);
+            var command = new DeleteApplicationUserLogicEvent(applicationUser, usersEachLocation);
 
             // Act
             await _handler.Handle(command, CancellationToken.None);
