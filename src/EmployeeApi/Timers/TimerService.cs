@@ -190,6 +190,12 @@ namespace EmployeeApi.Timers
                                 .ToList();
 
                                 nextListWorkPatterns = await CheckAbsentAndOverLapAsync(listWorkPatternWorkPatterns, listAbsentPerDay, nextListWorkPatterns, userId, cancellationToken);
+                                if (!nextListWorkPatterns.Any())
+                                {
+                                    // Absent for the whole shift: wait for the next day with a shift.
+                                    continue;
+                                }
+
                                 int countWorkPatterns = nextListWorkPatterns.Count;
 
                                 foreach (var part in nextListWorkPatterns)

@@ -50,14 +50,26 @@ namespace EmployeeApi.Tests.Application.WorkPatterns.Commands.CreateWorkPattern
             _validator.TestValidate(part).ShouldHaveValidationErrorFor(command => command.EndTime);
         }
 
-        [Fact(DisplayName = "Body when EndTimePart is higher than 24h should have error")]
-        public void DayIsEmpty_ShouldHaveError()
+        [Fact(DisplayName = "Body when Day is Sunday should not have error")]
+        public void DayIsSunday_ShouldNotHaveError()
         {
             var part = new WorkPatternPart
             {
                 StartTime = TimeSpan.FromHours(1),
                 EndTime = TimeSpan.FromHours(23),
-                Day = new DayOfWeek(),
+                Day = DayOfWeek.Sunday,
+            };
+            _validator.TestValidate(part).ShouldNotHaveAnyValidationErrors();
+        }
+
+        [Fact(DisplayName = "Body when Day is not a day of the week should have error")]
+        public void DayIsNotADayOfTheWeek_ShouldHaveError()
+        {
+            var part = new WorkPatternPart
+            {
+                StartTime = TimeSpan.FromHours(1),
+                EndTime = TimeSpan.FromHours(23),
+                Day = (DayOfWeek)7,
             };
             _validator.TestValidate(part).ShouldHaveValidationErrorFor(command => command.Day);
         }

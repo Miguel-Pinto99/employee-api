@@ -39,9 +39,9 @@ The employee id is a number chosen by the caller. Work patterns and absences get
 
 In work pattern parts:
 
-- `day` is a number from `1` (Monday) to `6` (Saturday). Sunday (`0`) is rejected.
+- `day` is a number from `0` (Sunday) to `6` (Saturday), and is required.
 - `startTime` and `endTime` are **ticks** (100 ns) since midnight, not text: one hour is `36000000000`, so 08:00 is `288000000000` and 17:00 is `612000000000`. `endTime` must be after `startTime` and before 24:00.
-- Set `endDate`. A pattern without one is accepted, but its shifts are not published to the dashboard.
+- `endDate` is optional. A pattern without one has no end.
 
 Times are UTC.
 

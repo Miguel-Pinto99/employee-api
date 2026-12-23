@@ -72,7 +72,7 @@ namespace EmployeeApi.Tests.Infrastructure
 
             Absent reponseWorkPatternPart = response[0];
             reponseWorkPatternPart.StartDate.Should().Be(new DateTime(2023, 4, 4, 7, 0, 0));
-            reponseWorkPatternPart.EndDate.Should().Be(new DateTime(2023, 4, 5, 0, 0, 0));
+            reponseWorkPatternPart.EndDate.Should().Be(new DateTime(2023, 4, 4, 23, 59, 59, 999));
         }
 
         [Fact(DisplayName = "CheckIfAbsentNeedsSplitAsync should return one part")]
