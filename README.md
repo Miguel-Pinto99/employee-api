@@ -2,8 +2,8 @@
 
 A REST API and a live dashboard that show which employees are in, scheduled or absent, connected through MQTT.
 
-[![.NET](https://github.com/Miguel-Pinto99/employee-api/actions/workflows/dotnet.yml/badge.svg)](https://github.com/Miguel-Pinto99/employee-api/actions/workflows/dotnet.yml)
-[![CodeQL](https://github.com/Miguel-Pinto99/employee-api/actions/workflows/codeql.yml/badge.svg)](https://github.com/Miguel-Pinto99/employee-api/actions/workflows/codeql.yml)
+[![.NET](https://github.com/dr-pintas/employee-api/actions/workflows/dotnet.yml/badge.svg)](https://github.com/dr-pintas/employee-api/actions/workflows/dotnet.yml)
+[![CodeQL](https://github.com/dr-pintas/employee-api/actions/workflows/codeql.yml/badge.svg)](https://github.com/dr-pintas/employee-api/actions/workflows/codeql.yml)
 ![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat&logo=dotnet)
 ![Blazor Server](https://img.shields.io/badge/Blazor-Server-512BD4?style=flat&logo=blazor)
 ![MQTT](https://img.shields.io/badge/MQTT-EMQX-660066?style=flat&logo=mqtt)
@@ -53,7 +53,7 @@ You need Git and Docker with Docker Compose. To start the application:
 
 1. Clone the repository:
    ```
-   git clone https://github.com/Miguel-Pinto99/employee-api.git
+   git clone https://github.com/dr-pintas/employee-api.git
    ```
 
 2. Navigate to the main directory:
@@ -68,7 +68,7 @@ You need Git and Docker with Docker Compose. To start the application:
 
 The first start builds the images and takes a few minutes; then open the addresses under [Accessing the Applications](#accessing-the-applications). `docker compose down` removes the containers and their data.
 
-This is a development setup with no authentication and an open broker: do not expose it to a network you do not trust. CI also publishes compiled images, `ghcr.io/miguel-pinto99/employee-api` and `employee-api-front-end`, which listen on port 8080 and take the broker address from `Mqtt__Host`.
+This is a development setup with no authentication and an open broker: do not expose it to a network you do not trust. CI also publishes compiled images, `ghcr.io/dr-pintas/employee-api` and `employee-api-front-end`, which listen on port 8080 and take the broker address from `Mqtt__Host`.
 
 
 ## Running the Application

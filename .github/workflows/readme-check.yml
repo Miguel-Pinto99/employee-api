@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: README deployment steps
         run: |
-          git clone https://github.com/Miguel-Pinto99/employee-api.git
+          git clone https://github.com/dr-pintas/employee-api.git
           cd employee-api
           git checkout docs-clarity
           nohup docker compose up > ../compose.log 2>&1 &
@@ -49,7 +49,7 @@ jobs:
     steps:
       - name: README commands without Docker for the apps
         run: |
-          git clone https://github.com/Miguel-Pinto99/employee-api.git
+          git clone https://github.com/dr-pintas/employee-api.git
           cd employee-api
           git checkout docs-clarity
           dotnet build
