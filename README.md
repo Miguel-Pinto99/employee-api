@@ -1,12 +1,9 @@
 # Employee API
 
-A REST API and a live dashboard that show which employees are in, scheduled or absent, connected through MQTT.
+A REST API and a live dashboard that show which employees are in, scheduled or absent, connected through MQTT. It is written in C# on .NET 8, with a Blazor Server front end and EMQX as the MQTT broker.
 
 [![.NET](https://github.com/dr-pintas/employee-api/actions/workflows/dotnet.yml/badge.svg)](https://github.com/dr-pintas/employee-api/actions/workflows/dotnet.yml)
 [![CodeQL](https://github.com/dr-pintas/employee-api/actions/workflows/codeql.yml/badge.svg)](https://github.com/dr-pintas/employee-api/actions/workflows/codeql.yml)
-![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat&logo=dotnet)
-![Blazor Server](https://img.shields.io/badge/Blazor-Server-512BD4?style=flat&logo=blazor)
-![MQTT](https://img.shields.io/badge/MQTT-EMQX-660066?style=flat&logo=mqtt)
 
 ## Features
 
@@ -16,17 +13,17 @@ A REST API and a live dashboard that show which employees are in, scheduled or a
 
 ## Context
 
-This repository highlights the work accomplished during my internship, where I developed an application
-to connect a front-end and a back-end system through an MQTT broker. The main goal was to build a fully
-functional dashboard for the Hoppenbrouwers factory floors across the Netherlands.
+I built this during my internship: an application that connects a front-end and a back-end system
+through an MQTT broker. The main goal was a working dashboard for the Hoppenbrouwers factory floors
+across the Netherlands.
 
 https://github.com/user-attachments/assets/5f8edf18-4133-4907-b148-7e4e3e9877b7
 
 ## Project Structure
 
-- **src/EmployeeApi**: C# REST API. It stores employees, work patterns and absences in SQLite and publishes their check-in state and today's schedule to the MQTT broker.
-- **src/EmployeeFrontEnd**: Blazor Server dashboard. It reads from the broker and decides which state to show for each employee.
-- **tests**: xUnit tests of the back-end (`EmployeeApi.Tests`) and pytest end-to-end tests of the running API (`e2e`).
+- `src/EmployeeApi`: C# REST API. It stores employees, work patterns and absences in SQLite and publishes their check-in state and today's schedule to the MQTT broker.
+- `src/EmployeeFrontEnd`: Blazor Server dashboard. It reads from the broker and decides which state to show for each employee.
+- `tests`: xUnit tests of the back-end (`EmployeeApi.Tests`) and pytest end-to-end tests of the running API (`e2e`).
 
 ```mermaid
 flowchart LR
@@ -91,12 +88,12 @@ You need Git and Docker with Docker Compose. To start the application:
    git clone https://github.com/dr-pintas/employee-api.git
    ```
 
-2. Navigate to the main directory:
+2. Go into the folder:
    ```
    cd employee-api
    ```
 
-3. Run the following command in the terminal:
+3. Start the containers:
    ```
    docker compose up
    ```
@@ -110,13 +107,13 @@ This is a development setup with no authentication and an open broker: do not ex
 The commands below need the .NET 8 SDK.
 
 ### Build the Application
-To build the application, use the following command:
+To build the application:
    ```
    dotnet build
    ```
 
 ### Run Tests
-To execute the tests, use the command:
+To run the tests:
    ```
    dotnet test
    ```
@@ -141,8 +138,8 @@ Stop the full stack first, then start a broker with `docker compose up emqx`. In
    ```
 
 ### Accessing the Applications
-- **API Documentation and Testing**: The Swagger UI for API documentation and testing is available at `http://localhost:5039/swagger/index.html`.
-- **Front-end Application**: The front-end application can be accessed at `https://localhost:7212` (self-signed development certificate, so the browser warns once; `http://localhost:5241` redirects there).
+- API documentation and testing: Swagger UI, at `http://localhost:5039/swagger/index.html`.
+- Front-end application: at `https://localhost:7212` (self-signed development certificate, so the browser warns once; `http://localhost:5241` redirects there).
 
 ## CI/CD
 
