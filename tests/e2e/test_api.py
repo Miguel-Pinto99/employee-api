@@ -2,6 +2,7 @@
 
 import os
 import random
+import time
 
 import httpx
 import pytest
@@ -11,10 +12,22 @@ API_URL = os.environ.get("API_URL", "http://localhost:5039")
 
 @pytest.fixture(scope="session")
 def client():
-    # The API can still be starting when the tests begin.
-    transport = httpx.HTTPTransport(retries=10)
-    with httpx.Client(base_url=f"{API_URL}/api/v1/users", transport=transport) as client:
+    with httpx.Client(base_url=f"{API_URL}/api/v1/users") as client:
+        wait_until_ready(client)
         yield client
+
+
+def wait_until_ready(client, seconds=60):
+    """The API can still be starting when the tests begin."""
+    deadline = time.monotonic() + seconds
+    while True:
+        try:
+            client.get("").raise_for_status()
+            return
+        except httpx.HTTPError:
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(1)
 
 
 def employee(name, office="Udenhout"):
