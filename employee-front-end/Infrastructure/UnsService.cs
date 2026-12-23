@@ -1,317 +1,218 @@
-﻿using MQTTnet.Client;
-using MQTTnet;
-using System.Text.RegularExpressions;
-using employee_front_end.Model;
-using employee_front_end.Event;
+using System.Text;
 using System.Text.Json;
+using employee_front_end.Event;
+using employee_front_end.Model;
+using MQTTnet;
+using MQTTnet.Client;
+using MQTTnet.Exceptions;
 
 namespace employee_front_end.Infrastructure
 {
-    public class UnsService : IDisposable
+    /// <summary>
+    /// Keeps a subscription to the broker and holds the latest state received from it.
+    /// </summary>
+    public class UnsService : BackgroundService
     {
-        public List<ApplicationUser> _listApplicationUsers = new List<ApplicationUser>();
-        public List<UsersEachLocation> _listLocations = new List<UsersEachLocation>();
-        private IMqttClient? _mqttClientUsers;
-        private IMqttClient? _mqttClientLocations;
         private readonly UnsEvents _unsEvents;
+        private readonly ILogger<UnsService> _logger;
+        private readonly string _host;
+        private readonly int _port;
+        private readonly TimeSpan _retryDelay;
+        private readonly object _stateLock = new();
+        private readonly Dictionary<string, ApplicationUser> _users = new();
+        private readonly Dictionary<string, HashSet<string>> _locations = new();
+        private bool _outageLogged;
 
-        public UnsService(UnsEvents unsEvents)
+        public UnsService(UnsEvents unsEvents, IConfiguration configuration, ILogger<UnsService> logger)
         {
             _unsEvents = unsEvents;
+            _logger = logger;
+            _host = configuration.GetValue("Mqtt:Host", "localhost")!;
+            _port = configuration.GetValue("Mqtt:Port", 1883);
+            _retryDelay = TimeSpan.FromSeconds(configuration.GetValue("Mqtt:RetrySeconds", 5.0));
         }
 
-        public void Dispose()
+        public List<ApplicationUser> GetUsers()
         {
-            _mqttClientUsers?.Dispose();
-            _mqttClientUsers = null;
-            _mqttClientLocations?.Dispose();
-            _mqttClientLocations = null;
-        }
-
-
-        public async Task<List<ApplicationUser>> SubscribeUsersAsync(CancellationToken cancellationToken)
-        {
-            if (_mqttClientUsers is null)
+            lock (_stateLock)
             {
-                var mqttFactory = new MqttFactory();
-                _mqttClientUsers = mqttFactory.CreateMqttClient();
-                var mqttClientOptions = new MqttClientOptionsBuilder().WithTcpServer("emqx").Build();
-                await _mqttClientUsers.ConnectAsync(mqttClientOptions, CancellationToken.None);
+                return _users.Values.OrderBy(x => x.PersonalInfo.Name).ToList();
+            }
+        }
 
-                var mqttSubscribeOptions = mqttFactory.CreateSubscribeOptionsBuilder()
-                    .WithTopicFilter(
-                        f =>
-                        {
-                            f.WithTopic("users/#");
-                        })
-                    .Build();
+        public List<ApplicationUser> GetUsersAtLocation(string location)
+        {
+            lock (_stateLock)
+            {
+                return _locations.TryGetValue(location, out var ids)
+                    ? GetUsers().Where(x => ids.Contains(x.Id)).ToList()
+                    : new List<ApplicationUser>();
+            }
+        }
 
-                _mqttClientUsers.ApplicationMessageReceivedAsync += async message =>
+        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        {
+            var factory = new MqttFactory();
+            using var client = factory.CreateMqttClient();
+            client.ApplicationMessageReceivedAsync += message =>
+            {
+                var payload = Encoding.UTF8.GetString(message.ApplicationMessage.PayloadSegment);
+                HandleMessage(message.ApplicationMessage.Topic, payload);
+                return Task.CompletedTask;
+            };
+
+            var options = new MqttClientOptionsBuilder()
+                .WithTcpServer(_host, _port)
+                .WithTimeout(TimeSpan.FromSeconds(5))
+                .Build();
+            var subscriptions = factory.CreateSubscribeOptionsBuilder()
+                .WithTopicFilter(f => f.WithTopic("users/#"))
+                .WithTopicFilter(f => f.WithTopic("locations/#"))
+                .Build();
+
+            while (!stoppingToken.IsCancellationRequested)
+            {
+                if (!client.IsConnected)
                 {
-                    string messagePayLoad = System.Text.Encoding.UTF8.GetString(message.ApplicationMessage.Payload);
-                    string messageTopic = message.ApplicationMessage.Topic;
-
-                    ApplicationUser applicationUser = new ApplicationUser();
-                    applicationUser.PersonalInfo = new PersonalInfo();
-
-                    Dictionary<string, bool> dicRegexTopic = new Dictionary<string, bool>();
-                    string id = "";
-
-                    (dicRegexTopic,id) = await CreateDictionaryRegexAsync(messageTopic,cancellationToken);
-                    applicationUser.Id = id;
-
-                    var userInList = _listApplicationUsers.Find(x => x.Id == id);
-
-                    if (userInList != null)
+                    try
                     {
-                        applicationUser.ScheduleWorkNow = userInList.ScheduleWorkNow;
-                        applicationUser.TodayShift = userInList.TodayShift;
-                        applicationUser.TodayAbsent = userInList.TodayAbsent;
-                        applicationUser.Checked_In = userInList.Checked_In;
-                        applicationUser.PersonalInfo = userInList.PersonalInfo;
-                        applicationUser.RoleId = userInList.RoleId;
-                        _listApplicationUsers.RemoveAll(x => x.Id == id);
+                        await client.ConnectAsync(options, stoppingToken);
+                        // The broker resends every retained topic, so anything deleted meanwhile must be dropped.
+                        Clear();
+                        await client.SubscribeAsync(subscriptions, stoppingToken);
+                        _logger.LogInformation("Connected to MQTT broker {Host}:{Port}", _host, _port);
+                        _outageLogged = false;
                     }
-                    applicationUser = await CreateUserToAddAsync(dicRegexTopic,applicationUser,messagePayLoad, cancellationToken);
-                    _listApplicationUsers.Add(applicationUser);
-                    _unsEvents.CallBackApplicationUsers();
-                };
-                await _mqttClientUsers.SubscribeAsync(mqttSubscribeOptions, CancellationToken.None);
-            }
-            _listApplicationUsers = _listApplicationUsers.OrderBy(x => x.PersonalInfo.Name).ToList();
-            return _listApplicationUsers;
-        }
-        public async Task<(Dictionary<string, bool>, string)> CreateDictionaryRegexAsync(string messageTopic , CancellationToken cancellationToken)
-        {
-            Dictionary<string, bool> dicRegexTopic = new Dictionary<string, bool>();
-
-            string patternId = @"(?<=users/)\d+(?=/)";
-            string patternSchedule = @"\b(schedule)\b$";
-            string patternToday = @"\b(shift_today)\b$";
-            string patternCheckedIn = @"\b(checked_in)\b$";
-            string patternAbsentToday = @"\b(absent_today)\b$";
-
-            string patternName = @"\b(name)\b$";
-            string patternEmail = @"\b(email)\b$";
-            string patternSAMAcountNumber = @"\b(sam_account_name)\b";
-            string patternEmployeeNumber = @"\b(employee_number)\b$";
-
-
-
-            Match matchId = Regex.Match(messageTopic, patternId);
-            bool hasMatchWorkNow = Regex.IsMatch(messageTopic, patternSchedule);
-            bool hasMatchTodayShift = Regex.IsMatch(messageTopic, patternToday);
-            bool hasMatchCheckedIn = Regex.IsMatch(messageTopic, patternCheckedIn);
-            bool hasMatchAbsentToday = Regex.IsMatch(messageTopic, patternAbsentToday);
-
-            bool hasMatchName = Regex.IsMatch(messageTopic, patternName);
-            bool hasMatchEmail = Regex.IsMatch(messageTopic, patternEmail);
-            bool hasMatchSAMAcountNumber = Regex.IsMatch(messageTopic, patternSAMAcountNumber);
-            bool hasMatchEmployeeNumber = Regex.IsMatch(messageTopic, patternEmployeeNumber);
-
-            dicRegexTopic.Add("MatchTopicWorkNow", hasMatchWorkNow);
-            dicRegexTopic.Add("MatchTopicTodayShift", hasMatchTodayShift);
-            dicRegexTopic.Add("MatchTopicCheckedIn", hasMatchCheckedIn);
-            dicRegexTopic.Add("MatchTopicAbsentToday", hasMatchAbsentToday);
-
-            dicRegexTopic.Add("MatchTopicName", hasMatchName);
-            dicRegexTopic.Add("MatchTopicEmail", hasMatchEmail);
-            dicRegexTopic.Add("MatchTopicSAMAcountNumber", hasMatchSAMAcountNumber);
-            dicRegexTopic.Add("MatchTopicEmployeeNumber", hasMatchEmployeeNumber);
-
-            string id = Convert.ToString(matchId.Value);
-
-            return (dicRegexTopic,id);
-
-        }
-
-        public async Task<ApplicationUser> CreateUserToAddAsync(Dictionary<string, bool> dicRegexTopic,
-            ApplicationUser applicationUser,string messagePayLoad,CancellationToken cancellationToken)
-        {
-            string patternTrueFalse = @"(true)|(false)";
-
-            if (dicRegexTopic["MatchTopicName"] is true)
-            {
-                string name = Convert.ToString(messagePayLoad);
-                name = name.Replace("\"", "");
-                applicationUser.PersonalInfo.Name = name;
-            }
-            if (dicRegexTopic["MatchTopicWorkNow"] is true)
-            {
-                var matchTrueFalse = Regex.Match(messagePayLoad, patternTrueFalse);
-                string scheduleWorkNowString = Convert.ToString(matchTrueFalse);
-                bool scheduleWorkNow = Convert.ToBoolean(scheduleWorkNowString);
-                applicationUser.ScheduleWorkNow = scheduleWorkNow;
-            }
-            if (dicRegexTopic["MatchTopicTodayShift"] is true)
-            {
-                var listFrom = new List<string>();
-                var listReason = new List<string>();
-                var listTill = new List<string>();
-
-                List<TodayShift> listShifts = JsonSerializer.Deserialize<List<TodayShift>>(messagePayLoad);
-
-                foreach (var shift in listShifts)
-                {
-                    listFrom.Add(shift.From);
-                    listTill.Add(shift.Till);
-
-                }
-
-                if (listFrom.Any() & listTill.Any())
-                {
-
-                    var fromString = String.Join(System.Environment.NewLine, listFrom);
-                    var tillString = String.Join(System.Environment.NewLine, listTill);
-
-                    var todayShift = new TodayShift
+                    catch (MqttCommunicationException exception)
                     {
-                        From = fromString,
-                        Till = tillString,
-                    };
-
-                    applicationUser.TodayShift = todayShift;
-                }
-                else
-                {
-                    var todayShift = new TodayShift();
-                    applicationUser.TodayShift = todayShift;
-                }
-
-            }
-            if (dicRegexTopic["MatchTopicAbsentToday"] is true)
-            {
-                var listFrom = new List<string>();
-                var listReason = new List<string>();
-                var listTill = new List<string>();
-
-                List<TodayAbsent> listAbsents = JsonSerializer.Deserialize<List<TodayAbsent>>(messagePayLoad);
-
-                foreach (var absent in listAbsents)
-                {
-                    listFrom.Add(absent.From);
-                    listTill.Add(absent.Till);
-                    listReason.Add(absent.Reason);
-
-                }
-
-                if (listFrom.Any() & listTill.Any())
-                {
-
-                    var fromString = String.Join(System.Environment.NewLine, listFrom);
-                    var tillString = String.Join(System.Environment.NewLine, listTill);
-                    var reasonString = String.Join(System.Environment.NewLine, listReason);
-                    
-                    var todayAbsent = new TodayAbsent
-                    {
-                        From = fromString,
-                        Till = tillString,
-                        Reason = reasonString
-                    };
-                    applicationUser.TodayAbsent = todayAbsent;
-                }
-                else
-                {
-                    applicationUser.TodayAbsent = new TodayAbsent();
-                }
-            }
-            if (dicRegexTopic["MatchTopicCheckedIn"] is true)
-            {
-                Match matchTrueFalse = Regex.Match(messagePayLoad, patternTrueFalse);
-                string checkedInString = Convert.ToString(matchTrueFalse);
-                bool checkedIn = Convert.ToBoolean(checkedInString);
-                applicationUser.Checked_In = checkedIn;
-            }
-            if (dicRegexTopic["MatchTopicEmail"] is true)
-            {
-                string email = Convert.ToString(messagePayLoad);
-                email = email.Replace("\"", "");
-                applicationUser.PersonalInfo.Email = email;
-            }
-            if (dicRegexTopic["MatchTopicSAMAcountNumber"] is true)
-            {
-                string sAMAcountName = Convert.ToString(messagePayLoad);
-                sAMAcountName = sAMAcountName.Replace("\"", "");
-                applicationUser.PersonalInfo.SAMAcountName = sAMAcountName;
-            }
-            if (dicRegexTopic["MatchTopicEmployeeNumber"] is true)
-            {
-                string employeeNumber = Convert.ToString(messagePayLoad);
-                employeeNumber = employeeNumber.Replace("\"", "");
-                applicationUser.PersonalInfo.EmployeeNumber = employeeNumber;
-            }
-            return applicationUser;
-        }
-
-
-        public async Task<List<UsersEachLocation>> SubscribeLocationsAsync(CancellationToken cancellationToken)
-        {
-            if (_mqttClientLocations is null)
-            {
-                var mqttFactory = new MqttFactory();
-                _mqttClientLocations = mqttFactory.CreateMqttClient();
-                var mqttClientOptions = new MqttClientOptionsBuilder().WithTcpServer("emqx").Build();
-                await _mqttClientLocations.ConnectAsync(mqttClientOptions, CancellationToken.None);
-
-                var mqttSubscribeOptions = mqttFactory.CreateSubscribeOptionsBuilder()
-                    .WithTopicFilter(
-                        f =>
+                        if (!_outageLogged)
                         {
-                            f.WithTopic($"locations/#");
-                        })
-                    .Build();
+                            _logger.LogWarning("MQTT broker {Host}:{Port} is unreachable, retrying every {Seconds}s: {Reason}",
+                                _host, _port, _retryDelay.TotalSeconds, exception.Message);
+                            _outageLogged = true;
+                        }
+                    }
+                }
 
-                _mqttClientLocations.ApplicationMessageReceivedAsync += async message =>
+                await Task.Delay(_retryDelay, stoppingToken);
+            }
+        }
+
+        private void Clear()
+        {
+            lock (_stateLock)
+            {
+                _users.Clear();
+                _locations.Clear();
+            }
+        }
+
+        private void HandleMessage(string topic, string payload)
+        {
+            try
+            {
+                lock (_stateLock)
                 {
-                    string messagePayLoad = System.Text.Encoding.UTF8.GetString(message.ApplicationMessage.Payload);
-                    string messageTopic = message.ApplicationMessage.Topic;
-
-                    string patternLocation = @"(?<=locations\/)(.*)(?=\/pvs)";
-                    var matchLocation = Convert.ToString(Regex.Match(messageTopic, patternLocation));
-                    List<string> listStringId = new List<string> { messagePayLoad };
-
-                    var location = _listLocations.FirstOrDefault(x => x.Location == matchLocation);
-                    var newUsersEachLocation = new UsersEachLocation();
-                    newUsersEachLocation.GuidList = listStringId;
-                    if (location is not null)
+                    var levels = topic.Split('/', 3);
+                    if (levels.Length < 3)
                     {
-                        newUsersEachLocation.Location = location.Location;
+                        return;
+                    }
+
+                    if (levels[0] == "locations")
+                    {
+                        _locations[levels[1]] = Deserialize<int>(payload).Select(id => id.ToString()).ToHashSet();
                     }
                     else
                     {
-                        newUsersEachLocation.Location = matchLocation;
+                        UpdateUser(levels[1], levels[2], payload);
                     }
-
-                    if (location is not null)
-                    {
-                        _listLocations.Remove(location);
-                        _listLocations.Add(newUsersEachLocation);
-                    }
-                    else
-                    {
-                        _listLocations.Add(newUsersEachLocation);
-                    }
-                };
-
-                await _mqttClientLocations.SubscribeAsync(mqttSubscribeOptions, CancellationToken.None);           
+                }
+            }
+            catch (JsonException exception)
+            {
+                _logger.LogWarning("Ignored an unreadable message on {Topic}: {Reason}", topic, exception.Message);
+                return;
             }
 
-            return _listLocations;
-
+            _unsEvents.CallBackApplicationUsers();
         }
 
-
-        public async Task<List<UsersEachLocation>> GetLocationsAsync(CancellationToken cancellationToken)
+        // An empty payload means the API removed the topic, so it never creates a user.
+        private void UpdateUser(string id, string field, string payload)
         {
-            _listLocations = _listLocations.OrderBy(x => x.Location).ToList();
-            return _listLocations;
-        }
-        public async Task<List<ApplicationUser>> GetApplicationUsersAsync(CancellationToken cancellationToken)
-        {
-            _listApplicationUsers = _listApplicationUsers.OrderBy(x => x.PersonalInfo.Name).ToList();
-            return _listApplicationUsers;
+            if (!_users.TryGetValue(id, out var user))
+            {
+                if (payload.Length == 0)
+                {
+                    return;
+                }
+
+                user = new ApplicationUser { Id = id };
+                _users[id] = user;
+            }
+
+            switch (field)
+            {
+                case "name" when payload.Length == 0:
+                    _users.Remove(id);
+                    break;
+                case "name":
+                    user.PersonalInfo.Name = payload;
+                    break;
+                case "email":
+                    user.PersonalInfo.Email = payload;
+                    break;
+                case "sam_account_name":
+                    user.PersonalInfo.SAMAcountName = payload;
+                    break;
+                case "employee_number":
+                    user.PersonalInfo.EmployeeNumber = payload;
+                    break;
+                case "pvs/checked_in":
+                    user.Checked_In = ReadValue(payload);
+                    break;
+                case "pvs/schedule":
+                    user.ScheduleWorkNow = ReadValue(payload);
+                    break;
+                case "pvs/schedule/shift_today":
+                    var shifts = Deserialize<TodayShift>(payload);
+                    user.TodayShift = new TodayShift
+                    {
+                        From = JoinLines(shifts.Select(x => x.From)),
+                        Till = JoinLines(shifts.Select(x => x.Till))
+                    };
+                    break;
+                case "pvs/schedule/absent_today":
+                    var absents = Deserialize<TodayAbsent>(payload);
+                    user.TodayAbsent = new TodayAbsent
+                    {
+                        From = JoinLines(absents.Select(x => x.From)),
+                        Till = JoinLines(absents.Select(x => x.Till)),
+                        Reason = JoinLines(absents.Select(x => x.Reason))
+                    };
+                    break;
+            }
         }
 
+        private static List<T> Deserialize<T>(string payload)
+            => payload.Length == 0 ? new List<T>() : JsonSerializer.Deserialize<List<T>>(payload) ?? new List<T>();
+
+        private static bool ReadValue(string payload)
+        {
+            if (payload.Length == 0)
+            {
+                return false;
+            }
+
+            using var document = JsonDocument.Parse(payload);
+            return document.RootElement.TryGetProperty("Value", out var value) && value.ValueKind == JsonValueKind.True;
+        }
+
+        private static string? JoinLines(IEnumerable<string?> values)
+        {
+            var lines = values.ToList();
+            return lines.Count == 0 ? null : string.Join(Environment.NewLine, lines);
+        }
     }
-
 }

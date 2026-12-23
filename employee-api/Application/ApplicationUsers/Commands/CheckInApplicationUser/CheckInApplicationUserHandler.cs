@@ -2,7 +2,7 @@ using MediatR;
 using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
-using employee_api.Persistance;
+using employee_api.Persistence;
 
 namespace employee_api.Application.ApplicationUsers.Queries.CheckInApplicationUser
 {
@@ -28,8 +28,10 @@ namespace employee_api.Application.ApplicationUsers.Queries.CheckInApplicationUs
 
             int id = command.Id;
             var checkInUser = await _repository.CheckInApplicationUserAsync(id, cancellationToken);
-            var eventSendCheckIn = new PublishCheckInEvent(checkInUser);
-            await _mediator.Publish(eventSendCheckIn, cancellationToken);
+            if (checkInUser != null)
+            {
+                await _mediator.Publish(new PublishCheckInEvent(checkInUser), cancellationToken);
+            }
 
             return new CheckInApplicationUserResponse
             {

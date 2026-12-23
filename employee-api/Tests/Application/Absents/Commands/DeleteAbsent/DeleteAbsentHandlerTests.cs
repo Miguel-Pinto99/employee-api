@@ -8,7 +8,7 @@ using FluentAssertions;
 using MediatR;
 using Moq;
 using employee_api.Application.Absent.Commands.DeleteAbsent;
-using employee_api.Persistance;
+using employee_api.Persistence;
 using Xunit;
 using employee_api.Models;
 using employee_api.Events.AbsentLogicEvents;

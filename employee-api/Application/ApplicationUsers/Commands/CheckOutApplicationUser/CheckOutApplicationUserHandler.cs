@@ -1,6 +1,6 @@
 using MediatR;
 using employee_api.Events.UnsEvents;
-using employee_api.Persistance;
+using employee_api.Persistence;
 
 namespace employee_api.Application.ApplicationUsers.Queries.CheckOutApplicationUser
 {
@@ -26,8 +26,10 @@ namespace employee_api.Application.ApplicationUsers.Queries.CheckOutApplicationU
             int id = command.Id;
             var checkOutUser = await _repository.CheckOutApplicationUserAsync(id, cancellationToken);
 
-            var eventSendCheckIn = new PublishCheckInEvent(checkOutUser);
-            await _mediator.Publish(eventSendCheckIn, cancellationToken);
+            if (checkOutUser != null)
+            {
+                await _mediator.Publish(new PublishCheckInEvent(checkOutUser), cancellationToken);
+            }
 
             return new CheckOutApplicationUserResponse
             {

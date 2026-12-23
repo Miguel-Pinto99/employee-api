@@ -1,8 +1,5 @@
-using System.Collections.Generic;
-using FluentAssertions.Execution;
 using Newtonsoft.Json;
 using employee_api.Models;
-using System.Runtime.InteropServices;
 
 namespace employee_api.Infrastructure
 {
@@ -13,8 +10,6 @@ namespace employee_api.Infrastructure
         public bool _scheduleToWorkNow;
         public AbsentEachDay _listAbsentEachDay;
         public List<Absent> _listAllAbsents;
-
-        public List<TodaySchedule> testNewListTodayToAdd;
 
         private readonly IMqttService _mqttService;
 
@@ -59,79 +54,66 @@ namespace employee_api.Infrastructure
 
         }
         public async Task DeleteTopicApplicationUserAsync(ApplicationUser deletedUser, CancellationToken cancellationToken)
-
         {
-            string payLoad = null;
-            string userId = Convert.ToString(deletedUser.Id);
-            string userOfficeLocation = Convert.ToString(deletedUser.OfficeLocation);
-            List<string> listTopics = new List<string>();
-
-            listTopics.Add($"users/{userId}/pvs/checked_in");
-            listTopics.Add($"locations/{userOfficeLocation}/pvs/mechanics");
-            listTopics.Add($"users/{userId}/pvs/schedule");
-            listTopics.Add($"users/{userId}/name");
-            listTopics.Add($"users/{userId}/pvs/schedule/shift_today");
-            listTopics.Add($"users/{userId}/pvs/schedule/absent_today");
-
-            foreach (var topic in listTopics)
+            var userTopic = $"users/{deletedUser.Id}";
+            string[] topics =
             {
-                await PublishOnTopicAsync(payLoad, topic, cancellationToken);
+                $"{userTopic}/pvs/checked_in",
+                $"locations/{deletedUser.OfficeLocation}/pvs/mechanics",
+                $"{userTopic}/pvs/schedule",
+                $"{userTopic}/name",
+                $"{userTopic}/email",
+                $"{userTopic}/employee_number",
+                $"{userTopic}/sam_account_name",
+                $"{userTopic}/pvs/schedule/shift_today",
+                $"{userTopic}/pvs/schedule/absent_today"
+            };
+
+            foreach (var topic in topics)
+            {
+                // An empty retained message removes the topic from the broker.
+                await PublishOnTopicAsync(null, topic, cancellationToken);
             }
         }
         public async Task CallEachApplicationUserAsync(List<ApplicationUser> listApplicationUsers, CancellationToken cancellationToken)
-
         {
-            try
+            foreach (var applicationUser in listApplicationUsers)
             {
-                foreach (var applicationUser in listApplicationUsers)
-                {
-                    await CallListWorkPatternAsync(applicationUser, cancellationToken);
-                }
-            }
-            catch (NullReferenceException except)
-            {
+                await CallListWorkPatternAsync(applicationUser, cancellationToken);
             }
         }
         public async Task CallListWorkPatternAsync(ApplicationUser applicationUser, CancellationToken cancellationToken)
         {
-            List<WorkPattern> listWorkPatterns = applicationUser.WorkPatterns;
+            if (applicationUser is null)
+            {
+                return;
+            }
+
             var now = DateTime.UtcNow;
-            try
+            _todayList = new List<TodaySchedule>();
+            _scheduleToWorkNow = false;
+
+            await CallEachWorkPatternAsync(applicationUser.WorkPatterns, cancellationToken);
+
+            int id = applicationUser.Id;
+            TodaySchedule previousToday = null;
+            var newListTodayToAdd = new List<TodaySchedule>();
+
+            _todayList = _todayList.OrderBy(x => x.From).ToList();
+            foreach (var today in _todayList)
             {
-                _todayList = new List<TodaySchedule>();
-                _scheduleToWorkNow = false;
-
-                await CallEachWorkPatternAsync(listWorkPatterns, cancellationToken);
-
-                int id = applicationUser.Id;
-                bool varScheduleToWorkNow = _scheduleToWorkNow;
-                bool userAbsentToday = false;
-
-                TodaySchedule previousToday = null;
-                List<TodaySchedule> newListTodayToAdd = new List<TodaySchedule>();
-                List<Absent> listTodayAbsent = new List<Absent>();
-                _todayList = _todayList.OrderBy(x => x.From).ToList();
-
-
-                foreach (var today in _todayList)
-                {
-                    (newListTodayToAdd, previousToday) = await OverLapTodayScheduleAsync(today,previousToday,newListTodayToAdd,cancellationToken);
-                }
-
-
-                if ( (_listAbsentEachDay is not null ) & (_listAbsentEachDay.ListIds.Contains(id) ))
-                {
-                    listTodayAbsent = _listAllAbsents.FindAll(x => ((x.UserId == id) & (x.StartDate.Date == now.Date) & (x.EndDate.Date == now.Date)));
-                }
-
-                await PublishAbsentsAsync(listTodayAbsent,id, cancellationToken);
-                await PublishTodayScheduleAsync(id, newListTodayToAdd, cancellationToken);
-                await PublishScheduleToWorkNowAsync(id, varScheduleToWorkNow, cancellationToken);
+                (newListTodayToAdd, previousToday) = await OverLapTodayScheduleAsync(today, previousToday, newListTodayToAdd, cancellationToken);
             }
-            catch
+
+            var listTodayAbsent = new List<Absent>();
+            if (_listAbsentEachDay is not null && _listAbsentEachDay.ListIds.Contains(id))
             {
-
+                listTodayAbsent = _listAllAbsents.FindAll(x => x.UserId == id && x.StartDate.Date == now.Date && x.EndDate.Date == now.Date);
             }
+
+            await PublishAbsentsAsync(listTodayAbsent, id, cancellationToken);
+            await PublishTodayScheduleAsync(id, newListTodayToAdd, cancellationToken);
+            await PublishScheduleToWorkNowAsync(id, _scheduleToWorkNow, cancellationToken);
         }
         public async Task CallEachWorkPatternAsync(List<WorkPattern> listWorkPatterns, CancellationToken cancellationToken)
         {
@@ -471,18 +453,11 @@ namespace employee_api.Infrastructure
         }
         public async Task PublishScheduleToWorkNowAsync(int id, bool varScheduleToWorkNow, CancellationToken cancellationToken)
         {
-            SchedulePayLoad workNow = new SchedulePayLoad();
-            if (varScheduleToWorkNow is true)
+            var workNow = new SchedulePayLoad
             {
-                workNow.Value = true;
-                workNow.Timestamp = DateTime.UtcNow;
-
-            }
-            else
-            {
-                workNow.Value = false;
-                workNow.Timestamp = DateTime.UtcNow;
-            }
+                Value = varScheduleToWorkNow,
+                Timestamp = DateTime.UtcNow
+            };
 
             string messageJson = JsonConvert.SerializeObject(workNow);
             string topic = $"users/{Convert.ToString(id)}/pvs/schedule";

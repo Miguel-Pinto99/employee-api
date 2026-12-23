@@ -4,7 +4,7 @@ using MediatR;
 using Moq;
 using Xunit;
 using employee_api.Application.ApplicationUsers.Commands.EditApplicationUser;
-using employee_api.Persistance;
+using employee_api.Persistence;
 using employee_api.Events.UnsLogicEvents;
 using employee_api.Application.ApplicationUsers.Queries.EditApplicationUser;
 
@@ -44,7 +44,7 @@ namespace employee_api.Tests.Application.ApplicationUsers.Commands.EditApplicati
             var applicationUser = new employee_api.Models.ApplicationUser
             {
                 Id = 1,
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 CheckedIn = true,
                 OfficeLocation = "1",
                 WorkPatterns = new List<employee_api.Models.WorkPattern>()
@@ -63,7 +63,7 @@ namespace employee_api.Tests.Application.ApplicationUsers.Commands.EditApplicati
 
             var command = new EditApplicationUserCommand(1, new EditApplicationUserCommandBody
             {
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 OfficeLocation = "1"
             });
 

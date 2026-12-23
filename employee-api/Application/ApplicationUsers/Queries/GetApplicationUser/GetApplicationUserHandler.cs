@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using employee_api.Persistance;
+using employee_api.Persistence;
 
 namespace employee_api.Application.ApplicationUsers.Queries.GetApplicationUser
 {

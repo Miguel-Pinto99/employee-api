@@ -1,75 +1,56 @@
-﻿using System.Drawing;
-using System.Text.RegularExpressions;
-
 namespace employee_front_end.Model
 {
     public class State
     {
-            public int StateInt { get; set; } 
-            public string Name { get; set; }
-            public string Initials{ get; set; }
-            public string Colour { get; set; }
-            public string Reason { get; set; }
-            public string StartShift { get; set; }
-            public string EndShift { get; set; }
-            public string StateDescription { get; set; }
+        public int StateInt { get; }
+        public string Name { get; }
+        public string Initials { get; }
+        public string Colour { get; }
+        public string StateDescription { get; }
 
-        public State(int stateInt, string name)
+        private State(int stateInt, string name, string description, string colour)
         {
-            Name = name;
             StateInt = stateInt;
-            if (StateInt == 0)
+            Name = name;
+            Initials = InitialsOf(name);
+            StateDescription = description;
+            Colour = colour;
+        }
+
+        public static State FromUser(ApplicationUser user, DateTime now)
+        {
+            var name = user.PersonalInfo.Name;
+
+            if (user.Checked_In)
             {
-                StateDescription = "Checked in";
-                Colour = "#20CB15";
-            }
-            else if (StateInt == 1)
-            {
-                StateDescription = "Scheduled to work today, not checked in";
-                Colour = "#FF7657";
-            }
-            else if (StateInt == 2)
-            {
-                StateDescription = "Scheduled to work at" + StartShift;
-                Colour = "#5193E8";
-            }
-            else if (StateInt == 3)
-            {
-                StateDescription = "Ended to work at" + EndShift;
-                Colour = "#5193E8";
-            }
-            else if (StateInt == 4)
-            {
-                StateDescription = "scheduled to be absent because" + Reason;
-                Colour = "#E5C215";
-            }
-            else if (StateInt == 5)
-            {
-                StateDescription = "Not scheduled to work";
-                Colour = "#5193E8";
-            }
-            else if (StateInt == 404)
-            {
-                StateDescription = "Error";
-                Colour = "#FFFFFF";
+                return new State(0, name, "Checked in", "#20CB15");
             }
 
-            if(name is not null)
+            if (user.TodayShift.From is not null)
             {
-                string patternLastName = @"\b(\w+)$";
-                string patternFristName = @"(?:^|(?:[.!?]\s))(\w+)";
-
-                var matchLastName = Convert.ToString(Regex.Match(name, patternLastName));
-                var matchFristName = Convert.ToString(Regex.Match(name, patternFristName));
-                if ((matchLastName != matchFristName) & matchLastName != "")
+                if (user.ScheduleWorkNow)
                 {
-                    Initials = matchFristName.Substring(0, 1) + matchLastName.Substring(0, 1);
+                    return new State(1, name, "Scheduled to work today, not checked in", "#FF7657");
                 }
-                else
+
+                if (user.TodayAbsent.Covers(now.TimeOfDay))
                 {
-                    Initials = matchFristName.Substring(0, 2);
+                    return new State(4, name, "Scheduled to be absent because " + user.TodayAbsent.Reason, "#E5C215");
                 }
             }
+
+            return new State(5, name, "Not scheduled to work", "#5193E8");
+        }
+
+        private static string InitialsOf(string name)
+        {
+            var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return words.Length switch
+            {
+                0 => "",
+                1 => words[0][..Math.Min(2, words[0].Length)],
+                _ => $"{words[0][0]}{words[^1][0]}"
+            };
         }
     }
 }

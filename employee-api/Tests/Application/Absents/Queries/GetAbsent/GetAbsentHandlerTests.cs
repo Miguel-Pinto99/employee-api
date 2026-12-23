@@ -2,7 +2,7 @@ using FluentAssertions.Specialized;
 using FluentAssertions;
 using MediatR;
 using Moq;
-using employee_api.Persistance;
+using employee_api.Persistence;
 using Xunit;
 using employee_api.Events.AbsentLogicEvents;
 using employee_api.Application.Absent.Queries.GetAbsent;

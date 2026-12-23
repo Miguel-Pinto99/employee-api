@@ -6,7 +6,7 @@ using employee_api.Application.Uns.EventHandlers;
 using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
-using employee_api.Persistance;
+using employee_api.Persistence;
 using employee_api.Timers;
 using System.Diagnostics;
 using System.Net.NetworkInformation;

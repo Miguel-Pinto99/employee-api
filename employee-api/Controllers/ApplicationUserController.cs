@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using employee_api.Persistance;
+using employee_api.Persistence;
 using employee_api.Infrastructure;
 using MediatR;
 using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
@@ -24,53 +24,26 @@ namespace employee_api.Controllers
             _mediator = mediator;
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="command"></param>
-        /// <param name="cancellationToken"></param>
-        /// <returns></returns>
         [HttpPost]
         public async Task<IActionResult> CreateAsync(int id, [FromBody] CreateApplicationUserCommandBody body, CancellationToken cancellationToken)
         {
             var command = new CreateApplicationUserCommand(id, body);
             var response = await _mediator.Send(command, cancellationToken);
-            if (response != null)
-            {
-                return Ok(response.ApplicationUser);
-            }
-            else
-            {
-                return BadRequest(response.ApplicationUser);
-            }
+            return response.ApplicationUser is null ? BadRequest() : Ok(response.ApplicationUser);
         }
         [HttpPut("{id}")]
         public async Task<IActionResult> EditAsync(int id, [FromBody]EditApplicationUserCommandBody body, CancellationToken cancellationToken)
         {
             var command = new EditApplicationUserCommand(id, body);
             var response = await _mediator.Send(command, cancellationToken);
-            if (response != null)
-            {
-                return Ok(response.ApplicationUser);
-            }
-            else
-            {
-                return BadRequest(response.ApplicationUser);
-            }
+            return response.ApplicationUser is null ? NotFound() : Ok(response.ApplicationUser);
         }
         [HttpGet]
         public async Task<IActionResult> GetAllApplicationUserAsync(CancellationToken cancellationToken)
         {
             var command = new GetAllApplicationUserCommand();
             var response = await _mediator.Send(command, cancellationToken);
-            if (response != null)
-            {
-                return Ok(response.listApplicationUser);
-            }
-            else
-            {
-                return BadRequest();
-            }
+            return Ok(response.listApplicationUser);
 
         }
         [HttpGet("{id}")]
@@ -79,14 +52,7 @@ namespace employee_api.Controllers
             var command = new GetApplicationUserCommand(id);
             var response = await _mediator.Send(command, cancellationToken);
 
-            if (response != null)
-            {
-                return Ok(response.ApplicationUser);
-            }
-            else
-            {
-                return BadRequest(response.ApplicationUser);
-            }
+            return response.ApplicationUser is null ? NotFound() : Ok(response.ApplicationUser);
         }
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteAsync(int id, CancellationToken cancellationToken)
@@ -94,14 +60,7 @@ namespace employee_api.Controllers
             var command = new DeleteApplicationUserCommand(id);
             var response = await _mediator.Send(command, cancellationToken);
 
-            if (response != null)
-            {
-                return Ok(response.ApplicationUser);
-            }
-            else
-            {
-                return BadRequest(response.ApplicationUser);
-            }
+            return response.ApplicationUser is null ? NotFound() : Ok(response.ApplicationUser);
         }
         [HttpPost("{id}/check-in")]
         public async Task<IActionResult> CheckInAsync(int id, CancellationToken cancellationToken)
@@ -109,14 +68,7 @@ namespace employee_api.Controllers
             var command = new CheckInApplicationUserCommand(id);
             var response = await _mediator.Send(command, cancellationToken);
 
-            if (response != null)
-            {
-                return Ok(response.ApplicationUser);
-            }
-            else
-            {
-                return BadRequest(response.ApplicationUser);
-            }
+            return response.ApplicationUser is null ? NotFound() : Ok(response.ApplicationUser);
 
         }
         [HttpPost("{id}/check-out")]
@@ -125,14 +77,7 @@ namespace employee_api.Controllers
             var command = new CheckOutApplicationUserCommand(id);
             var response = await _mediator.Send(command, cancellationToken);
 
-            if (response != null)
-            {
-                return Ok(response.ApplicationUser);
-            }
-            else
-            {
-                return BadRequest(response.ApplicationUser);
-            }
+            return response.ApplicationUser is null ? NotFound() : Ok(response.ApplicationUser);
         }
     }
 }

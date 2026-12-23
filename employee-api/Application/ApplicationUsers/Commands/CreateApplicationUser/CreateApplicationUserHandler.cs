@@ -1,5 +1,5 @@
 using MediatR;
-using employee_api.Persistance;
+using employee_api.Persistence;
 using employee_api.Events.UnsLogicEvents;
 
 namespace employee_api.Application.ApplicationUsers.Commands.CreateApplicationUser
@@ -35,8 +35,10 @@ namespace employee_api.Application.ApplicationUsers.Commands.CreateApplicationUs
 
             var createdUser = await _repository.CreateApplicationUserAsync(user, cancellationToken);
 
-            var eventUnsLogic = new CreateApplicationUserLogicEvent(createdUser);
-            await _mediator.Publish(eventUnsLogic, cancellationToken);
+            if (createdUser != null)
+            {
+                await _mediator.Publish(new CreateApplicationUserLogicEvent(createdUser), cancellationToken);
+            }
 
             return new CreateApplicationUserResponse
             {

@@ -4,7 +4,7 @@ using MediatR;
 using Moq;
 using Xunit;
 using employee_api.Application.WorkPatterns.Commands.EditWorkPattern;
-using employee_api.Persistance;
+using employee_api.Persistence;
 using employee_api.Events.UnsLogicEvents;
 using employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
 using employee_api.Infrastructure;
@@ -18,7 +18,6 @@ namespace employee_api.Tests.Application.WorkPatterns.Commands.EditWorkPattern
     {
         private readonly Mock<IWorkPatternRepository> _workPatternRepositoryMock;
         private readonly Mock<IMediator> _mediatorMock;
-        private readonly Mock<IUnsService> _unsServiceMock;
         private readonly EditWorkPatternHandler _handler;
 
         public EditWorkPatternHandlerTests()
@@ -56,24 +55,11 @@ namespace employee_api.Tests.Application.WorkPatterns.Commands.EditWorkPattern
 
             };
 
-            var applicationUser = new employee_api.Models.ApplicationUser
-            {
-                Id = 1,
-                FirstName = "Miguel",
-                CheckedIn = true,
-                OfficeLocation = "1",
-                WorkPatterns = new List<employee_api.Models.WorkPattern>{workPattern}
-            };
-
-
             _workPatternRepositoryMock
                 .Setup(x => x.UpdateWorkPatternAsync(It.IsAny<employee_api.Models.WorkPattern>(), CancellationToken.None))
                 .ReturnsAsync(workPattern);
 
-            _mediatorMock.Setup(x => x.Send(It.IsAny<GetApplicationUserCommand>(), CancellationToken.None))
-                .ReturnsAsync(new GetApplicationUserResponse { ApplicationUser = applicationUser });
-
-            _mediatorMock.Setup(x => x.Publish(It.IsAny<PublishWorkPatternEvent>(), CancellationToken.None))
+            _mediatorMock.Setup(x => x.Publish(It.IsAny<EditWorkPatternLogicEvent>(), CancellationToken.None))
                 .Returns(Task.CompletedTask);
 
             var command = new EditWorkPatternCommand(new Guid(), new EditWorkPatternCommandBody
@@ -91,9 +77,7 @@ namespace employee_api.Tests.Application.WorkPatterns.Commands.EditWorkPattern
             response.WorkPattern.Should().NotBeNull();
 
             _mediatorMock
-                .Verify(x => x.Publish(It.IsAny<PublishWorkPatternEvent>(), CancellationToken.None), Times.Once);
-            _mediatorMock
-                 .Verify(x => x.Send(It.IsAny<GetApplicationUserCommand>(), CancellationToken.None), Times.Once);
+                .Verify(x => x.Publish(It.IsAny<EditWorkPatternLogicEvent>(), CancellationToken.None), Times.Once);
             _workPatternRepositoryMock
                 .Verify(x => x.UpdateWorkPatternAsync(It.IsAny<employee_api.Models.WorkPattern>(),CancellationToken.None), Times.Once);
         }

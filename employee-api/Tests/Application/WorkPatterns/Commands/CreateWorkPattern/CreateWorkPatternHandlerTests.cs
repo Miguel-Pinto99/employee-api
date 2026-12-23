@@ -4,7 +4,7 @@ using MediatR;
 using Moq;
 using Xunit;
 using employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
-using employee_api.Persistance;
+using employee_api.Persistence;
 using employee_api.Events.UnsLogicEvents;
 using employee_api.Infrastructure;
 
@@ -14,15 +14,13 @@ namespace employee_api.Tests.Application.WorkPatterns.Commands.CreateWorkPattern
     {
         private readonly Mock<IWorkPatternRepository> _workPatternRepositoryMock;
         private readonly Mock<IMediator> _mediatorMock;
-        private readonly Mock<IUnsService> _unsServiceMock;
         private readonly CreateWorkPatternHandler _handler;
 
         public CreateWorkPatternHandlerTests()
         {
             _workPatternRepositoryMock = new Mock<IWorkPatternRepository>(MockBehavior.Strict);
             _mediatorMock = new Mock<IMediator>(MockBehavior.Strict);
-            _unsServiceMock = new Mock<IUnsService>(MockBehavior.Strict);
-            _handler = new CreateWorkPatternHandler(_workPatternRepositoryMock.Object, _mediatorMock.Object,_unsServiceMock.Object);
+            _handler = new CreateWorkPatternHandler(_workPatternRepositoryMock.Object, _mediatorMock.Object);
         }
 
         [Fact(DisplayName = "Handle should throw ArgumentNullException when command is not set")]

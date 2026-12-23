@@ -1,10 +1,10 @@
 using MediatR;
 using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 using employee_api.Events;
-using employee_api.Events.UnsEvents;
+using employee_api.Events.UnsLogicEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
-using employee_api.Persistance;
+using employee_api.Persistence;
 
 namespace employee_api.Application.WorkPatterns.Commands.EditWorkPattern
 {
@@ -38,13 +38,11 @@ namespace employee_api.Application.WorkPatterns.Commands.EditWorkPattern
 
             var updatedWP = await _repository.UpdateWorkPatternAsync(workPattern, cancellationToken);
 
-            var commandGetApplicationUser = new GetApplicationUserCommand(updatedWP.UserId);
-            var gotApplicationUser = await _mediator.Send(commandGetApplicationUser, cancellationToken);
-
-            var eventPublishWorkPattern = new PublishWorkPatternEvent(gotApplicationUser.ApplicationUser);
-            await _mediator.Publish(eventPublishWorkPattern, cancellationToken);
-
-
+            if (updatedWP != null)
+            {
+                // Republishes the schedule and restarts the user's timer.
+                await _mediator.Publish(new EditWorkPatternLogicEvent(updatedWP), cancellationToken);
+            }
             return new EditWorkPatternResponse
             {
                 WorkPattern = updatedWP

@@ -1,0 +1,23 @@
+<div style="height: 11vh; line-height: 0px">
+    <input @bind="_input" style="height: 4vh; width: 18vh; float: left; position: absolute; top: 4vh; left: 152vh; border-radius: 8px; font-size: 15px;">
+    <button style="background-color: #9999; color: aliceblue; width: 9vh; height: 4vh; float: left; position: absolute; top: 4vh; left: 171vh; font-size: 16px; border-radius: 8px;"
+            @onclick="() => Apply(_input)">
+        Search
+    </button>
+    <button style="background-color: #9999; color: aliceblue; width: 7vh; height: 4vh; float: left; position: absolute; top: 4vh; left: 181vh; font-size: 16px; border-radius: 8px;"
+            @onclick='() => Apply("")'>
+        Clear
+    </button>
+</div>
+
+@code {
+    private string _input = "";
+
+    [Parameter] public EventCallback<string> OnSearch { get; set; }
+
+    private Task Apply(string text)
+    {
+        _input = "";
+        return OnSearch.InvokeAsync(text);
+    }
+}

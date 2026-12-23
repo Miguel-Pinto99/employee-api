@@ -69,7 +69,7 @@ namespace employee_api.Tests.Application.EventHandlers.UnsLogicEventHandlers
             var applicationUser1 = new ApplicationUser
             {
                 Id = 1,
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 CheckedIn = true,
                 OfficeLocation = "1",
                 WorkPatterns = listWorkPatterns
@@ -77,7 +77,7 @@ namespace employee_api.Tests.Application.EventHandlers.UnsLogicEventHandlers
             var applicationUser2 = new ApplicationUser
             {
                 Id = 2,
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 CheckedIn = true,
                 OfficeLocation = "2",
                 WorkPatterns = listWorkPatterns

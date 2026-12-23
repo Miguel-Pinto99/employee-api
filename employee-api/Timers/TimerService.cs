@@ -1,6 +1,6 @@
 using employee_api.Models;
 using employee_api.Infrastructure;
-using employee_api.Persistance;
+using employee_api.Persistence;
 using employee_api.Data;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -15,7 +15,7 @@ using employee_api.Application.WorkPatterns.Queries.GetAllWorkPattern;
 using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
-using employee_api.Persistance;
+using employee_api.Persistence;
 
 namespace employee_api.Timers
 {
@@ -32,7 +32,6 @@ namespace employee_api.Timers
         private CancellationTokenSource _cancellationTokenSourceTimers = new();
         private CancellationTokenSource _cancellationTokenSourceAbsents = new();
         private List<Absent> _listAllAbsents = new List<Absent>();
-        private ApplicationUser _lastUpdatedUser;
 
         public TimerService(IMediator mediator,
             IUnsService unsService,
@@ -45,36 +44,23 @@ namespace employee_api.Timers
 
         public async Task SetAbsentsAsync(List<Absent> listAllAbsents, CancellationToken token)
         {
-
-            using var scope1 = _serviceProvider.CreateScope();
-            var absentsRepository1 = scope1.ServiceProvider.GetRequiredService<IAbsentRepository>();
-            var listAllAbsents1 = await absentsRepository1.GetAllAbsentAsync(token);
-            var _listAllAbsents = listAllAbsents1;
-
-            await _unsService.CheckTodayAbsentsAsync(listAllAbsents, token);
-            TimeSpan midnight = DateTime.UtcNow.Date.TimeOfDay;
-            TimeSpan hourNow = DateTime.UtcNow.TimeOfDay;
-            TimeSpan hoursDay = TimeSpan.FromDays(1);
-
-            if (hourNow != midnight)
+            while (true)
             {
-                await Task.Delay(hoursDay - hourNow, token);
-            }
-            else
-            {
-                await Task.Delay(hoursDay, token);
-            }
+                _listAllAbsents = listAllAbsents;
+                await _unsService.CheckTodayAbsentsAsync(listAllAbsents, token);
 
-            using var scope2 = _serviceProvider.CreateScope();
-            var workPatternRepository2 = scope2.ServiceProvider.GetRequiredService<IAbsentRepository>();
-            var listWorkPatterns2 = await workPatternRepository2.GetAllAbsentAsync(token);
-            await SetAbsentsAsync(listWorkPatterns2, token);
+                // Today's absences have to be evaluated again at midnight (UTC).
+                await Task.Delay(TimeSpan.FromDays(1) - DateTime.UtcNow.TimeOfDay, token);
 
+                using var scope = _serviceProvider.CreateScope();
+                var absentRepository = scope.ServiceProvider.GetRequiredService<IAbsentRepository>();
+                listAllAbsents = await absentRepository.GetAllAbsentAsync(token);
+            }
         }
 
         public async Task SetInitialAbsentAsync(List<Absent> listAllAbsents, CancellationToken cancellationToken)
         {
-            var token = _cancellationTokenSourceTimers.Token;
+            var token = _cancellationTokenSourceAbsents.Token;
             _taskAbsents = SetAbsentsAsync(listAllAbsents, token);
         }
         public async Task RemoveAbsentsAsync(List<Absent> listAllAbsents, CancellationToken cancellationToken)
@@ -93,99 +79,50 @@ namespace employee_api.Timers
             var token = _cancellationTokenSourceTimers.Token;
             foreach (var applicationUser in applicationUsers)
             {
-                _lastUpdatedUser = applicationUser;
-                await CalculateDelayWithoutSettingTaskAsync(applicationUser.Id, token);
+                await CalculateDelayWithoutSettingTaskAsync(applicationUser, token);
             }
             _taskTimers = WaitForNextShiftAsync(token);
-
         }
-        public async Task CalculateDelayWithoutSettingTaskAsync(int userId, CancellationToken token)
+        public async Task CalculateDelayWithoutSettingTaskAsync(ApplicationUser applicationUser, CancellationToken token)
         {
-            List<WorkPattern> listWorkPatterns = _lastUpdatedUser.WorkPatterns;
-
-            try
-            {
-
-                DateTime now = DateTime.UtcNow;
-                TimeSpan lowestDelay = await FindLowestDelayAsync(listWorkPatterns, now, token);
-                DateTime nextUserShiftDateTime = now + lowestDelay;
-
-                if (_usersWithNextUpdateTime.ContainsKey(userId))
-                {
-                    _usersWithNextUpdateTime[userId] = nextUserShiftDateTime;
-                }
-                else
-                {
-                    _usersWithNextUpdateTime.Add(userId, nextUserShiftDateTime);
-                }
-            }
-            catch
-            {
-            }
-
+            DateTime now = DateTime.UtcNow;
+            TimeSpan lowestDelay = await FindLowestDelayAsync(applicationUser.WorkPatterns, now, token);
+            _usersWithNextUpdateTime[applicationUser.Id] = now + lowestDelay;
         }
         public async Task CalculateDelayAsync(ApplicationUser applicationUser, CancellationToken token)
-
         {
-            _lastUpdatedUser = applicationUser;
-
-            List<WorkPattern> listWorkPatterns =applicationUser.WorkPatterns;
-            List<WorkPattern> newListWorkPattern = listWorkPatterns;
-            try
-            {
-                DateTime now = DateTime.UtcNow;
-                TimeSpan lowestDelay = await FindLowestDelayAsync(listWorkPatterns, now, token);
-                DateTime nextUserShiftDateTime = now + lowestDelay;
-                int id = applicationUser.Id;
-                if (_usersWithNextUpdateTime.ContainsKey(id))
-                {
-                    _usersWithNextUpdateTime[id] = nextUserShiftDateTime;
-                }
-                else
-                {
-                    _usersWithNextUpdateTime.Add(id, nextUserShiftDateTime);
-                }
-                var eventPublishWorkPattern = new PublishWorkPatternEvent(applicationUser);
-                await _mediator.Publish(eventPublishWorkPattern, token);
-                _taskTimers = WaitForNextShiftAsync(token);
-            }
-            catch
-            {
-            }
-
+            await CalculateDelayWithoutSettingTaskAsync(applicationUser, token);
+            await _mediator.Publish(new PublishWorkPatternEvent(applicationUser), token);
+            _taskTimers = WaitForNextShiftAsync(token);
         }
         public async Task WaitForNextShiftAsync(CancellationToken token)
         {
-            if (_usersWithNextUpdateTime.Count() == 0)
+            while (_usersWithNextUpdateTime.Count > 0)
             {
-                await Task.Delay(9999999, token);
-            }
-            else
-            {
-                while (!token.IsCancellationRequested)
+                var (userId, nextShift) = _usersWithNextUpdateTime.MinBy(x => x.Value);
+
+                // Task.Delay cannot wait for years, so long waits are split into days.
+                TimeSpan delay = nextShift - DateTime.UtcNow;
+                if (delay > TimeSpan.FromDays(1))
                 {
-                    DateTime now = DateTime.UtcNow;
-                    DateTime nextShiftDateTime = _usersWithNextUpdateTime.Min(x => x.Value);
-                    var applicationUserInDic = _usersWithNextUpdateTime.FirstOrDefault(x => x.Value == nextShiftDateTime);
-
-                    int idApplicationUserNextShift = applicationUserInDic.Key;
-                    TimeSpan delayTask = nextShiftDateTime - now;
-
-                    using var scope = _serviceProvider.CreateScope();
-                    var applicationUsersRepository = scope.ServiceProvider.GetRequiredService<IApplicationUsersRepository>();
-                    var user = await applicationUsersRepository.GetApplicationUserAsync(idApplicationUserNextShift, token);
-                    var eventPublishWorkPattern = new PublishWorkPatternEvent(user);
-                    await _mediator.Publish(eventPublishWorkPattern, token);
-
-                    if (delayTask < TimeSpan.Zero)
-                    {
-                        delayTask = TimeSpan.FromSeconds(1);
-                    };
-
-                    var findelayTask = -1;
-                    await Task.Delay(findelayTask, token);
-                    await CalculateDelayWithoutSettingTaskAsync(idApplicationUserNextShift, token);
+                    await Task.Delay(TimeSpan.FromDays(1), token);
+                    continue;
                 }
+
+                // The extra second makes sure the shift boundary has really passed.
+                await Task.Delay((delay > TimeSpan.Zero ? delay : TimeSpan.Zero) + TimeSpan.FromSeconds(1), token);
+
+                using var scope = _serviceProvider.CreateScope();
+                var applicationUsersRepository = scope.ServiceProvider.GetRequiredService<IApplicationUsersRepository>();
+                var user = await applicationUsersRepository.GetApplicationUserAsync(userId, token);
+                if (user is null)
+                {
+                    _usersWithNextUpdateTime.Remove(userId);
+                    continue;
+                }
+
+                await _mediator.Publish(new PublishWorkPatternEvent(user), token);
+                await CalculateDelayWithoutSettingTaskAsync(user, token);
             }
         }
         public async Task ReinitializeTimersAsync(ApplicationUser applicationUser, CancellationToken cancellationToken)
@@ -193,9 +130,13 @@ namespace employee_api.Timers
             _cancellationTokenSourceTimers.Cancel();
             try
             {
-                await _taskTimers;
+                if (_taskTimers != null)
+                    await _taskTimers;
             }
-            catch (TaskCanceledException) { }
+            catch (OperationCanceledException)
+            {
+                // Expected: the previous wait was cancelled above.
+            }
             _cancellationTokenSourceTimers.Dispose();
             _cancellationTokenSourceTimers = new CancellationTokenSource();
 

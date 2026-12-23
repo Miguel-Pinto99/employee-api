@@ -1,0 +1,17 @@
+<ul>
+    <li>
+        <div class="Title">@Location</div>
+    </li>
+    <li><NavLink class="a" href="@($"/{Location}/Dashboard")">Dashboard</NavLink></li>
+    <li><NavLink class="a" href="@($"/{Location}/Dashboard_Extended")">Extended Dashboard</NavLink></li>
+    <li><NavLink class="a" href="@($"/{Location}/Registered_Workers")">Registered Workers</NavLink></li>
+    <li><NavLink class="a" href="@($"/{Location}/Workers_For_Today")">Today Workers</NavLink></li>
+    <li><NavLink class="a" href="@($"/{Location}/Checked_In")">Checked-In</NavLink></li>
+    <li><NavLink class="a" href="@($"/{Location}/Absents_For_Today")">Planned Absents</NavLink></li>
+    <li><a class="a" href="@(BackHref ?? $"/{Location}")">Go Back</a></li>
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public string Location { get; set; } = "";
+    [Parameter] public string? BackHref { get; set; }
+}

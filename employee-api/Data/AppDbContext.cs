@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using employee_api.Models;
 using System.Collections.Generic;
 using System.Data.Common;
@@ -6,7 +6,7 @@ using System.Data.Common;
 
 namespace employee_api.Data
 {
-    public class AppDbContext : DbContext //Connection to the Database. Blackbox....
+    public class AppDbContext : DbContext
     {
         public AppDbContext(DbContextOptions options) : base(options)
         {           
@@ -14,9 +14,6 @@ namespace employee_api.Data
         public DbSet<ApplicationUser> Users { get; set; }
         public DbSet<WorkPattern> WorkPattern { get; set; }
         public DbSet<Absent> Absent { get; set; }
-
-        protected override void OnConfiguring(DbContextOptionsBuilder options)
-            => options.UseSqlite(@"Data Source=DB.db");
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

@@ -1,5 +1,5 @@
 using MediatR;
-using employee_api.Persistance;
+using employee_api.Persistence;
 
 namespace employee_api.Application.Absent.Queries.GetAbsentByIdById
 {

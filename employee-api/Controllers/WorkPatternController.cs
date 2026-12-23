@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using employee_api.Data;
-using employee_api.Persistance;
+using employee_api.Persistence;
 using employee_api.Infrastructure;
 using MediatR;
 using employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
@@ -16,23 +16,11 @@ namespace employee_api.Controllers
     [Route(template: "api/v1/work-patterns")]
     public class WorkPatternController : ControllerBase
     {
-        private readonly AppDbContext _context;
-        private readonly IWorkPatternRepository _repository;
-        private readonly IUnsService _unsService;
-        private readonly IApplicationUsersRepository _workPatternRepository;
         private readonly IMediator _mediator;
 
-        public WorkPatternController(AppDbContext context,
-            IWorkPatternRepository repository,
-            IUnsService unsService,
-            IMediator mediator,
-            IApplicationUsersRepository workPatternRepository)
+        public WorkPatternController(IMediator mediator)
         {
-            _context = context;
-            _repository = repository;
-            _unsService = unsService;
             _mediator = mediator;
-            _workPatternRepository = workPatternRepository;
         }
 
         [HttpPost]
@@ -42,14 +30,7 @@ namespace employee_api.Controllers
             var command = new CreateWorkPatternCommand(id, body);
             var response = await _mediator.Send(command, cancellationToken);
 
-            if (response != null)
-            {
-                return Ok(response.WorkPattern);
-            }
-            else
-            {
-                return BadRequest(response.WorkPattern);
-            }
+            return response.WorkPattern is null ? BadRequest() : Ok(response.WorkPattern);
         }
 
         [HttpGet]
@@ -57,14 +38,7 @@ namespace employee_api.Controllers
         {
             var command = new GetAllWorkPatternCommand();
             var response = await _mediator.Send(command, cancellationToken);
-            if (response != null)
-            {
-                return Ok(response.listWorkPattern);
-            }
-            else
-            {
-                return BadRequest();
-            }
+            return Ok(response.listWorkPattern);
         }
 
         [HttpPut("{id}")]
@@ -73,14 +47,7 @@ namespace employee_api.Controllers
             var command = new EditWorkPatternCommand(id, body);
             var response = await _mediator.Send(command, cancellationToken);
 
-            if (response != null)
-            {
-                return Ok(response.WorkPattern);
-            }
-            else
-            {
-                return BadRequest(response.WorkPattern);
-            }
+            return response.WorkPattern is null ? NotFound() : Ok(response.WorkPattern);
         }
 
         [HttpGet("id")]
@@ -89,14 +56,7 @@ namespace employee_api.Controllers
             var command = new GetWorkPatternCommand(id);
             var response = await _mediator.Send(command, cancellationToken);
 
-            if (response != null)
-            {
-                return Ok(response.WorkPattern);
-            }
-            else
-            {
-                return BadRequest(response.WorkPattern);
-            }
+            return response.WorkPattern is null ? NotFound() : Ok(response.WorkPattern);
         }
 
         [HttpDelete("{id}")]
@@ -105,14 +65,7 @@ namespace employee_api.Controllers
             var command = new DeleteWorkPatternCommand(id);
             var response = await _mediator.Send(command, cancellationToken);
 
-            if (response != null)
-            {
-                return Ok(response.WorkPattern);
-            }
-            else
-            {
-                return BadRequest(response.WorkPattern);
-            }
+            return response.WorkPattern is null ? NotFound() : Ok(response.WorkPattern);
         }
     }
 }

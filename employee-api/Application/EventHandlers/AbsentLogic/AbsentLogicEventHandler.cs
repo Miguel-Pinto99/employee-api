@@ -35,6 +35,11 @@ namespace employee_api.Application.EventHandlers.AbsentLogic
             var commandGetApplicationUser = new GetApplicationUserCommand(absent.UserId);
             var gotApplicationUser = await _mediator.Send(commandGetApplicationUser, cancellationToken);
 
+            if (gotApplicationUser.ApplicationUser == null)
+            {
+                return;
+            }
+
             var commandGetAllAbsent = new GetAllAbsentCommand();
             var gotAllAbsentUsers = await _mediator.Send(commandGetAllAbsent, cancellationToken);
 

@@ -1,19 +1,6 @@
-﻿@page "/{location}/Registered_Workers"
-
+@page "/{location}/Registered_Workers"
+@inherits LocationComponentBase
 <PageTitle>PVS Employee Dashboard</PageTitle>
-
-
-@using employee_front_end.Event;
-@using employee_front_end.Infrastructure
-@using employee_front_end.Model
-@using Microsoft.AspNetCore.Mvc;
-@using System.Text.RegularExpressions;
-
-@using System.Text.Json
-@using System.Linq
-@inject UnsService _unsService
-@inject IJSRuntime JsRuntime
-@inject UnsEvents _unsEvent
 
 <head>
     <style>
@@ -139,229 +126,27 @@
     </style>
 </head>
 
-<body>
-<div>
-    <ul>
-            <li>
-                <div class="Title">@location</div>
-            </li>
-            <li>
-                <NavLink class="a" href='@string.Format("https://localhost:7212/{0}/Dashboard",location)'>Dashboard</NavLink>
-            </li>
-
-            <li>
-                <NavLink class="a" href='@string.Format("https://localhost:7212/{0}/Dashboard_Extended",location)'>Extended Dashboard </NavLink>
-            </li>
-
-            <li>
-                <NavLink class="a" href='@string.Format("https://localhost:7212/{0}/Registered_Workers",location)'>Registered Workers</NavLink>
-            </li>
-
-            <li>
-                <NavLink class="a" href='@string.Format("https://localhost:7212/{0}/Workers_For_Today",location)'>Today Workers</NavLink>
-            </li>
-            <li>
-                <NavLink class="a" href='@string.Format("https://localhost:7212/{0}/Checked_In",location)'>Checked-In</NavLink>
-            </li>
-            <li>
-                <NavLink class="a" href='@string.Format("https://localhost:7212/{0}/Absents_For_Today",location)'>Planned Absents</NavLink>
-            </li>
-            <li>
-                <NavLink class="a" href='@string.Format("https://localhost:7212/{0}",location)'>Go Back</NavLink>
-            </li>
-    </ul>
-</div>
-</body>
-    <table style="
-            border-collapse: collapse;
-            margin-left:15%;
-            width:85%;
-            ">
-        <tr>
+<LocationMenu Location="@Location" />
+<table style="border-collapse: collapse; margin-left:15%; width:85%;">
+    <tr>
         <th style="width: 5vh">Nº</th>
         <th style="width: 20vh; text-align:center">Name</th>
         <th style="width: 25vh">Email</th>
-        <th style="width: 25vh">SAM Acount Name</th>
+        <th style="width: 25vh">SAM Account Name</th>
         <th style="width: 25vh">Employee Number</th>
-        <th style="width: 40vh">
-            <div style="height: 11vh;line-height: 0px">
-                <input @bind="@inputValue" style="
-                        height: 4vh;
-                        width: 18vh;
-                        float: left;
-                        position: absolute;
-                        top: 4vh;
-                        left: 152vh;
-                        border-radius: 8px;
-                        font-size: 15px;">
-                <form type="text" placeholder="Search.. ">
-                </form>
-                <button style="
-                                background-color: #9999;
-                                color: aliceblue;
-                                    width: 9vh;
-                                    height: 4vh;
-                                    float: left;
-                                    position: absolute;
-                                    top: 4vh;
-                                    left: 171vh;
-                                    font-size: 16px;
-                                border-radius: 8px;"
-                        @onclick="FilterSearch">
-                    Search
-                </button>
-                <button style="
-                            background-color: #9999;
-                           color: aliceblue;
-                            width: 7vh;
-                            height: 4vh;
-                            float: left;
-                            position: absolute;
-                            top: 4vh;
-                            left: 181vh;
-                            font-size: 16px;
-                            border-radius: 8px;"
-                        @onclick="DeleteSearch">
-                    Clear
-                </button>
-            </div>
-        </th>
-        </tr>
-        <tbody>
-        @if (_listApplicationUsersLocationCycle.Any())
+        <th style="width: 40vh"><SearchBox OnSearch="text => Search = text" /></th>
+    </tr>
+    <tbody>
+        @foreach (var applicationUser in Users.Where(x => MatchesSearch(x.PersonalInfo.Name)))
         {
-        @foreach (var applicationUser in _listApplicationUsersLocationCycle)
-        {
-        <tr>
-            <td>@(1+_listApplicationUsersLocation.IndexOf(applicationUser)) </td>
-            <td style="text-align:left">@applicationUser.PersonalInfo.Name</td>
-            <td>@applicationUser.PersonalInfo.Email</td>
-            <td>@applicationUser.PersonalInfo.SAMAcountName</td>
-            <td>@applicationUser.PersonalInfo.EmployeeNumber</td>
-            <td></td>
-
-        </tr>
-            
+            <tr>
+                <td>@(1 + Users.IndexOf(applicationUser))</td>
+                <td style="text-align:left">@applicationUser.PersonalInfo.Name</td>
+                <td>@applicationUser.PersonalInfo.Email</td>
+                <td>@applicationUser.PersonalInfo.SAMAcountName</td>
+                <td>@applicationUser.PersonalInfo.EmployeeNumber</td>
+                <td></td>
+            </tr>
         }
-        }
-        else
-        {
-        <tr>
-        <td style="widtd: 5vh"></td>
-        <td style="widtd: 15vh; text-align:center"></td>
-        <td style="widtd: 25vh"></td>
-        <td style="widtd: 25vh"></td>
-        <td style="widtd: 25vh"></td>
-        <td style="widtd: 40vh"></td>
-        </tr>
-        }
-        </tbody>
-    </table>
-
-@code {
-    [Parameter]
-    public string location { get; set; }
-
-    public List<ApplicationUser> _listApplicationUsers = new List<ApplicationUser>();
-    public List<UsersEachLocation> _listLocations = new List<UsersEachLocation>();
-    public List<ApplicationUser> _listApplicationUsersLocation = new List<ApplicationUser>();
-    public List<ApplicationUser> _listApplicationUsersLocationCycle = new List<ApplicationUser>();
-
-    public string inputValue = "";
-    public string searchString { get; set; }
-
-
-    private void FilterSearch()
-    {
-        searchString = inputValue;
-
-
-        var listSearchUsers = new List<ApplicationUser>();
-        if (!string.IsNullOrEmpty(searchString))
-        {
-            string patternSearch = @"(?i)" + searchString;
-            foreach (var user in _listApplicationUsersLocation)
-            {
-                if (Regex.IsMatch(user.PersonalInfo.Name, patternSearch))
-                {
-                    listSearchUsers.Add(user);
-                }
-            }
-        }
-        else
-        {
-            listSearchUsers = _listApplicationUsersLocation;
-        }
-        _listApplicationUsersLocationCycle = listSearchUsers;
-        inputValue = "";
-    }
-    private void DeleteSearch()
-    {
-        searchString = "";
-
-
-        var listSearchUsers = new List<ApplicationUser>();
-        if (!string.IsNullOrEmpty(searchString))
-        {
-            string patternSearch = @"(?i)" + searchString;
-            foreach (var user in _listApplicationUsersLocation)
-            {
-                if (Regex.IsMatch(user.PersonalInfo.Name, patternSearch))
-                {
-                    listSearchUsers.Add(user);
-                }
-            }
-        }
-        else
-        {
-            listSearchUsers = _listApplicationUsersLocation;
-        }
-
-        _listApplicationUsersLocationCycle = listSearchUsers;
-        inputValue = "";
-
-    }
-
-    protected override async Task OnInitializedAsync()
-    {
-
-        _listLocations = await _unsService.GetLocationsAsync(CancellationToken.None);
-        _listApplicationUsers = await _unsService.GetApplicationUsersAsync(CancellationToken.None);
-
-        _unsEvent.CallBackEvent += RenderPage;
-
-        await SubscriberLogicAsync();
-    }
-
-
-    public async void RenderPage(object sender, EventArgs e)
-    {
-        _listLocations = new List<UsersEachLocation>();
-        _listApplicationUsers = new List<ApplicationUser>();
-
-        _listLocations = await _unsService.GetLocationsAsync(CancellationToken.None);
-        _listApplicationUsers = await _unsService.GetApplicationUsersAsync(CancellationToken.None);
-        await SubscriberLogicAsync();
-        this.InvokeAsync(() => this.StateHasChanged());
-    }
-
-    private async Task SubscriberLogicAsync()
-    {
-        _listApplicationUsersLocation = new List<ApplicationUser>();
-        var usersInLocation = _listLocations.FirstOrDefault(x => x.Location == location);
-
-        if (usersInLocation is not null)
-        {
-            var guidList = JsonSerializer.Deserialize<List<int>>(usersInLocation.GuidList.FirstOrDefault() ?? "[]");
-            var _filterList = _listApplicationUsers.Select(i => int.Parse(i.Id)).Intersect(guidList);
-            foreach (var guid in _filterList)
-            {
-                var user = _listApplicationUsers.FirstOrDefault(x => x.Id == string.Join("", guid));
-                _listApplicationUsersLocation.Add(user);
-            }
-        }
-        _listApplicationUsersLocationCycle = _listApplicationUsersLocation;
-        _listApplicationUsersLocationCycle = _listApplicationUsersLocationCycle.OrderBy(x => x.PersonalInfo.Name).ToList();
-    }
-
-}
+    </tbody>
+</table>

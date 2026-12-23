@@ -145,7 +145,7 @@ namespace employee_api.Tests.Infrastructure
             {
                 Id = 1,
                 OfficeLocation = "1",
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 WorkPatterns = workPattern
             };
 
@@ -292,7 +292,7 @@ namespace employee_api.Tests.Infrastructure
             {
                 Id = 1,
                 OfficeLocation = "1",
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 WorkPatterns = workPattern
             };
 
@@ -346,7 +346,7 @@ namespace employee_api.Tests.Infrastructure
             {
                 Id = 1,
                 OfficeLocation = "1",
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 WorkPatterns = workPattern
             };
 
@@ -473,7 +473,7 @@ namespace employee_api.Tests.Infrastructure
             {
                 Id = 1,
                 OfficeLocation = "1",
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 WorkPatterns = workPattern
             };
 
@@ -612,7 +612,7 @@ namespace employee_api.Tests.Infrastructure
             {
                 Id = 1,
                 OfficeLocation = "1",
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 WorkPatterns = workPattern
             };
 
@@ -767,7 +767,7 @@ namespace employee_api.Tests.Infrastructure
             {
                 Id = 1,
                 OfficeLocation = "1",
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 WorkPatterns = workPattern
             };
 
@@ -914,7 +914,7 @@ namespace employee_api.Tests.Infrastructure
             {
                 Id = 1,
                 OfficeLocation = "1",
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 WorkPatterns = workPattern
             };
 
@@ -1096,7 +1096,7 @@ namespace employee_api.Tests.Infrastructure
             {
                 Id = 1,
                 OfficeLocation = "1",
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 WorkPatterns = workPattern
             };
 

@@ -67,7 +67,7 @@ namespace employee_api.Application.EventHandlers
             var applicationUser = new employee_api.Models.ApplicationUser
             {
                 Id = 1,
-                FirstName = "Miguel",
+                FirstName = "Test User",
                 CheckedIn = true,
                 OfficeLocation = "1",
                 WorkPatterns = listWorkPatterns

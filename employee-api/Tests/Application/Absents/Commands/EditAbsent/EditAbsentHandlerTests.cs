@@ -3,7 +3,7 @@ using FluentAssertions;
 using MediatR;
 using Moq;
 using employee_api.Application.Absent.Commands.EditAbsent;
-using employee_api.Persistance;
+using employee_api.Persistence;
 using Xunit;
 using employee_api.Events.AbsentLogicEvents;
 using employee_api.Application.ApplicationUsers.Queries.EditWorkPatterm;

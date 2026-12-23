@@ -1,7 +1,7 @@
 using FluentAssertions.Specialized;
 using FluentAssertions;
 using Moq;
-using employee_api.Persistance;
+using employee_api.Persistence;
 using Xunit;
 using employee_api.Application.WorkPatterns.Queries.GetAllWorkPattern;
 using MediatR;
