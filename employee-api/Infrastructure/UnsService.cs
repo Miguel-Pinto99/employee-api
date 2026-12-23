@@ -127,7 +127,7 @@ namespace employee_api.Infrastructure
                         await CallListWorkPatternPartAsync(workPattern, cancellationToken);
                 }
 
-            };
+            }
         }
         public async Task CallListWorkPatternPartAsync(WorkPattern workPattern, CancellationToken cancellationToken)
         {
@@ -147,7 +147,7 @@ namespace employee_api.Infrastructure
                     newListWorkPatternParts = await CheckIfPartSplitAsync(listWorkPatternParts, _listAllAbsents, userId, cancellationToken);
                 }
                 await CallEachWorkPatternPartAsync(newListWorkPatternParts, cancellationToken);
-            };
+            }
         }
         public async Task CallEachWorkPatternPartAsync(List<WorkPatternPart> listWorkPatternParts, CancellationToken cancellationToken)
 
