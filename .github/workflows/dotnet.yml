@@ -44,7 +44,7 @@ jobs:
         run: dotnet test employee-api.sln --no-build --collect:"XPlat Code Coverage" --results-directory TestResults
       - name: Coverage summary
         run: |
-          dotnet reportgenerator "-reports:TestResults/*/coverage.cobertura.xml" -targetdir:coverage-report -reporttypes:MarkdownSummaryGithub "-classfilters:-employee_api.Tests.*;-employee_api.Migrations.*"
+          dotnet reportgenerator "-reports:TestResults/*/coverage.cobertura.xml" -targetdir:coverage-report -reporttypes:MarkdownSummaryGithub "-classfilters:-EmployeeApi.Tests.*;-EmployeeApi.Migrations.*"
           cat coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
 
   audit:
@@ -86,8 +86,8 @@ jobs:
         run: uv run --project tests/e2e --locked pytest tests/e2e
       - name: Build the release images and test them
         run: |
-          docker build --file employee-api/Dockerfile.release --tag employee-api:ci employee-api
-          docker build --file employee-front-end/Dockerfile.release --tag employee-front-end:ci employee-front-end
+          docker build --file src/EmployeeApi/Dockerfile.release --tag employee-api:ci src/EmployeeApi
+          docker build --file src/EmployeeFrontEnd/Dockerfile.release --tag employee-front-end:ci src/EmployeeFrontEnd
           for image in employee-api:18080 employee-front-end:18081; do
             docker run --detach --name "release-${image%:*}" --network employee-api_default \
               --env Mqtt__Host=emqx --publish "${image#*:}:8080" "${image%:*}:ci"
@@ -117,9 +117,9 @@ jobs:
       matrix:
         include:
           - image: employee-api
-            context: employee-api
+            context: src/EmployeeApi
           - image: employee-api-front-end
-            context: employee-front-end
+            context: src/EmployeeFrontEnd
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4

@@ -3,9 +3,13 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "employee-api", "employee-api\employee-api.csproj", "{B1103E85-2230-4ADE-90CD-AC2713023917}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmployeeApi", "src\EmployeeApi\EmployeeApi.csproj", "{B1103E85-2230-4ADE-90CD-AC2713023917}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "frontend-app", "employee-front-end\frontend-app.csproj", "{E5C9A55C-DA05-48B3-BA09-D62F549EAC40}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmployeeFrontEnd", "src\EmployeeFrontEnd\EmployeeFrontEnd.csproj", "{E5C9A55C-DA05-48B3-BA09-D62F549EAC40}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{3F2E20ED-428B-41DD-A512-D77EBB81DB62}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmployeeApi.Tests", "tests\EmployeeApi.Tests\EmployeeApi.Tests.csproj", "{1E642D3F-11F9-4692-9159-F082D93FEB7C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -24,5 +28,12 @@ Global
 		{E5C9A55C-DA05-48B3-BA09-D62F549EAC40}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E5C9A55C-DA05-48B3-BA09-D62F549EAC40}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E5C9A55C-DA05-48B3-BA09-D62F549EAC40}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1E642D3F-11F9-4692-9159-F082D93FEB7C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1E642D3F-11F9-4692-9159-F082D93FEB7C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1E642D3F-11F9-4692-9159-F082D93FEB7C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1E642D3F-11F9-4692-9159-F082D93FEB7C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{1E642D3F-11F9-4692-9159-F082D93FEB7C} = {3F2E20ED-428B-41DD-A512-D77EBB81DB62}
 	EndGlobalSection
 EndGlobal

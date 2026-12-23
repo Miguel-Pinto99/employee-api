@@ -1,4 +1,4 @@
-exclude: ^employee-front-end/wwwroot/css/(bootstrap|open-iconic)/
+exclude: ^src/EmployeeFrontEnd/wwwroot/css/(bootstrap|open-iconic)/
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks

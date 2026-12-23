@@ -15,7 +15,7 @@ services:
 
   backend:
     build:
-      context: ./employee-api
+      context: ./src/EmployeeApi
       dockerfile: Dockerfile
     ports:
       - "5039:5039"
@@ -29,7 +29,7 @@ services:
 
   frontend:
     build:
-      context: ./employee-front-end
+      context: ./src/EmployeeFrontEnd
       dockerfile: Dockerfile
     ports:
       - "7212:7212"

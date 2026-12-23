@@ -1,0 +1,49 @@
+using EmployeeApi.Data;
+using EmployeeApi.Models;
+using EmployeeApi.Persistence;
+using FluentAssertions;
+using FluentAssertions.Specialized;
+using Microsoft.EntityFrameworkCore;
+using Moq;
+using Xunit;
+
+namespace EmployeeApi.Tests.Persistence.AbsentRepositoryTests
+{
+    public class GetAbsentsByIdTests : AbsentRepositoryTestsBase
+    {
+        [Fact(DisplayName = "GetAbsent should be called on AbsentRepository")]
+        public async Task GetAbsentShouldReturnGetdUser_WhenRepositoryIsCalled()
+        {
+            // Arrange
+
+            Guid id = userInDb.Id;
+            var absent = new Absent
+            {
+                Id = id,
+                UserId = 1,
+                StartDate = new DateTime(2022, 1, 1, 0, 0, 0),
+                EndDate = new DateTime(2023, 1, 1, 0, 0, 0),
+            };
+            var listAbsents = new List<Absent> { absent };
+            // Act
+            var response = await repository.GetAbsentByIdAsync(absent.UserId, CancellationToken.None);
+
+            // Assert
+            response.Should().BeEquivalentTo(listAbsents);
+        }
+
+        [Fact(DisplayName = "GetAbsent should be called on AbsentRepository")]
+        public async Task GetAbsentShouldReturnNullWhenWrongIdIsCalled_WhenRepositoryIsCalled()
+        {
+            // Arrange
+
+            int id = 2;
+
+            // Act
+            var response = await repository.GetAbsentByIdAsync(id, CancellationToken.None);
+
+            // Assert
+            response.Should().BeEmpty();
+        }
+    }
+}

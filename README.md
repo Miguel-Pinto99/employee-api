@@ -26,16 +26,18 @@ https://github.com/user-attachments/assets/5f8edf18-4133-4907-b148-7e4e3e9877b7
 
 ## Project Structure
 
-- **employee-api**: This folder contains the back-end application, a REST API coded in C# using .NET. It manages a local database storing personal information about employees, such as name, ID, and location. The API determines each employee's state by comparing their work pattern with check-in status, absence records, and the current time. It also includes an MQTT publisher to update the broker when data in the local database is altered.
+- **src/EmployeeApi**: This folder contains the back-end application, a REST API coded in C# using .NET. It manages a local database storing personal information about employees, such as name, ID, and location. The API determines each employee's state by comparing their work pattern with check-in status, absence records, and the current time. It also includes an MQTT publisher to update the broker when data in the local database is altered.
 
-- **employee-front-end**: This folder contains the front-end application, which interacts with the back-end through the MQTT broker to display real-time data on the dashboard.
+- **src/EmployeeFrontEnd**: This folder contains the front-end application, which interacts with the back-end through the MQTT broker to display real-time data on the dashboard.
+
+- **tests**: xUnit tests of the back-end (`EmployeeApi.Tests`) and pytest end-to-end tests of the running API (`e2e`).
 
 ```mermaid
 flowchart LR
-    client["REST client<br/>Swagger UI"] -->|"HTTP /api/v1"| api["employee-api<br/>REST API"]
+    client["REST client<br/>Swagger UI"] -->|"HTTP /api/v1"| api["EmployeeApi<br/>REST API"]
     api -->|"reads and writes"| db[("SQLite<br/>DB.db")]
     api -->|"publishes users/#<br/>and locations/#"| broker["MQTT broker<br/>EMQX"]
-    broker -->|"pushes subscribed topics"| front["employee-front-end<br/>Blazor Server"]
+    broker -->|"pushes subscribed topics"| front["EmployeeFrontEnd<br/>Blazor Server"]
     front -->|"live pages"| browser["Browser"]
 ```
 
@@ -99,7 +101,7 @@ With the application running, the end-to-end tests (they need [uv](https://docs.
    ```
 
 ### Run Backend or Frontend Individually
-Stop the full stack first, then start a broker with `docker compose up emqx`. In another terminal for each, go to the `employee-api/employee-api` or `employee-api/employee-front-end` folder (both retry until the broker is on `localhost:1883`) and run:
+Stop the full stack first, then start a broker with `docker compose up emqx`. In another terminal for each, go to the `src/EmployeeApi` or `src/EmployeeFrontEnd` folder (both retry until the broker is on `localhost:1883`) and run:
    ```
    dotnet run
    ```
