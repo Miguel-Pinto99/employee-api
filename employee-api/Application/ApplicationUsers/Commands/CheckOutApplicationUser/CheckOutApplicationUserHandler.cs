@@ -1,6 +1,6 @@
-using MediatR;
 using employee_api.Events.UnsEvents;
 using employee_api.Persistence;
+using MediatR;
 
 namespace employee_api.Application.ApplicationUsers.Queries.CheckOutApplicationUser
 {
@@ -9,7 +9,7 @@ namespace employee_api.Application.ApplicationUsers.Queries.CheckOutApplicationU
         private readonly IApplicationUsersRepository _repository;
         private readonly IMediator _mediator;
 
-        public CheckOutApplicationUserHandler(IApplicationUsersRepository repository, 
+        public CheckOutApplicationUserHandler(IApplicationUsersRepository repository,
             IMediator mediator)
         {
             _repository = repository;
@@ -22,7 +22,7 @@ namespace employee_api.Application.ApplicationUsers.Queries.CheckOutApplicationU
             {
                 throw new ArgumentNullException(nameof(command));
             }
-            
+
             int id = command.Id;
             var checkOutUser = await _repository.CheckOutApplicationUserAsync(id, cancellationToken);
 

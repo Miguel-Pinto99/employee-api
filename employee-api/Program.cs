@@ -1,17 +1,17 @@
-using FluentValidation;
-using MediatR;
-using Microsoft.EntityFrameworkCore;
+using System.Reflection;
+using System.Text.Json;
 using employee_api;
 using employee_api.Application.ApplicationUsers.Commands.CreateApplicationUser;
-using employee_api.JsonConverter;
 using employee_api.Data;
 using employee_api.Exceptions;
 using employee_api.Infrastructure;
+using employee_api.JsonConverter;
 using employee_api.Persistence;
 using employee_api.Timers;
 using employee_api.Workers;
-using System.Reflection;
-using System.Text.Json;
+using FluentValidation;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 

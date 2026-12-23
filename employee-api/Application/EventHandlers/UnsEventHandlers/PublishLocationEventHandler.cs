@@ -1,10 +1,10 @@
-﻿using MediatR;
+using System.Diagnostics;
+using System.Net.NetworkInformation;
 using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
 using employee_api.Persistence;
-using System.Diagnostics;
-using System.Net.NetworkInformation;
+using MediatR;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 

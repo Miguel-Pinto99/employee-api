@@ -3,15 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using FluentAssertions.Specialized;
+using employee_api.Application.Absent.Commands.CreateAbsent;
+using employee_api.Events.AbsentLogicEvents;
+using employee_api.Models;
+using employee_api.Persistence;
 using FluentAssertions;
+using FluentAssertions.Specialized;
 using MediatR;
 using Moq;
-using employee_api.Application.Absent.Commands.CreateAbsent;
-using employee_api.Persistence;
 using Xunit;
-using employee_api.Models;
-using employee_api.Events.AbsentLogicEvents;
 
 namespace employee_api.Tests.Application.Absent.Commands.CreateAbsent
 {
@@ -78,7 +78,7 @@ namespace employee_api.Tests.Application.Absent.Commands.CreateAbsent
                 .Verify(x => x.Publish(It.IsAny<AbsentLogicEvent>(), CancellationToken.None), Times.Once);
 
             _absentRepositoryMock
-                .Verify(x => x.CreateAbsentAsync(It.IsAny<employee_api.Models.Absent>(),CancellationToken.None), Times.Once);
+                .Verify(x => x.CreateAbsentAsync(It.IsAny<employee_api.Models.Absent>(), CancellationToken.None), Times.Once);
         }
     }
 }

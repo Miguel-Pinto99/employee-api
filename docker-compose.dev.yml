@@ -44,4 +44,4 @@ services:
     depends_on:
       - backend
     profiles:
-      - frontend 
+      - frontend

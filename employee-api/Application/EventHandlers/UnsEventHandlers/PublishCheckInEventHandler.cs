@@ -1,6 +1,6 @@
-using MediatR;
 using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
+using MediatR;
 
 
 namespace employee_api.Application.Uns.EventHandlers
@@ -24,7 +24,7 @@ namespace employee_api.Application.Uns.EventHandlers
 
             var now = DateTime.UtcNow;
             Models.ApplicationUser applicationUser = notification.ApplicationUser;
-            await _unsService.PublishCheckInAsync(applicationUser,now, cancellationToken);
+            await _unsService.PublishCheckInAsync(applicationUser, now, cancellationToken);
         }
 
 

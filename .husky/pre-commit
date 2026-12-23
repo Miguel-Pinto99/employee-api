@@ -1,5 +1,7 @@
 #!/bin/sh
-dotnet format employee-api.sln --verify-no-changes || {
-  echo "Code is not formatted. Run: dotnet format employee-api.sln"
-  exit 1
-}
+for check in whitespace style; do
+  dotnet format $check employee-api.sln --verify-no-changes || {
+    echo "Code is not formatted. Run: dotnet format $check employee-api.sln"
+    exit 1
+  }
+done

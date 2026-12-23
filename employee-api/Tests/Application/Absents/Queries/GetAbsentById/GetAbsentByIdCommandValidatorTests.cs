@@ -1,5 +1,5 @@
-using FluentValidation.TestHelper;
 using employee_api.Application.Absent.Queries.GetAbsentByIdById;
+using FluentValidation.TestHelper;
 using Xunit;
 
 namespace employee_api.Tests.Application.Absents.Queries.GetById
@@ -28,4 +28,3 @@ namespace employee_api.Tests.Application.Absents.Queries.GetById
         }
     }
 }
-

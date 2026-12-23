@@ -1,9 +1,9 @@
-using MediatR;
 using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 using employee_api.Events.UnsEvents;
 using employee_api.Events.UnsLogicEvents;
 using employee_api.Models;
 using employee_api.Timers;
+using MediatR;
 
 namespace employee_api.Application.Uns.UnsLogicEventHandlers
 {
@@ -23,7 +23,7 @@ namespace employee_api.Application.Uns.UnsLogicEventHandlers
 
             WorkPattern updatedWorkPattern = notification.WorkPattern;
 
-            var commandGetApplicationUser= new GetApplicationUserCommand(updatedWorkPattern.UserId);
+            var commandGetApplicationUser = new GetApplicationUserCommand(updatedWorkPattern.UserId);
             var gotApplicationUser = await _mediator.Send(commandGetApplicationUser, cancellationToken);
 
             var eventPublishWorkPattern = new PublishWorkPatternEvent(gotApplicationUser.ApplicationUser);
@@ -33,7 +33,7 @@ namespace employee_api.Application.Uns.UnsLogicEventHandlers
             await _mediator.Publish(eventStopTimer, cancellationToken);
         }
 
-        
+
 
 
     }

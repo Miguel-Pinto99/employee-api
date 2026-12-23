@@ -1,11 +1,11 @@
+using System.Linq.Expressions;
 using employee_api.Data;
 using employee_api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using MQTTnet.Client;
 using MQTTnet;
+using MQTTnet.Client;
 using Newtonsoft.Json;
-using System.Linq.Expressions;
 
 namespace employee_api.Persistence
 {
@@ -81,7 +81,7 @@ namespace employee_api.Persistence
 
         }
         public async Task<WorkPattern> DeleteWorkPatternAsync(Guid id, CancellationToken cancellationToken)
-        {         
+        {
             var result = await _context.WorkPattern.Include(x => x.Parts).FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
             if (result != null)
             {
@@ -93,6 +93,3 @@ namespace employee_api.Persistence
     }
 
 }
-
-
-

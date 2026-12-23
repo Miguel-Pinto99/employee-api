@@ -1,12 +1,12 @@
-using FluentAssertions.Specialized;
+using employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
+using employee_api.Events.UnsLogicEvents;
+using employee_api.Infrastructure;
+using employee_api.Persistence;
 using FluentAssertions;
+using FluentAssertions.Specialized;
 using MediatR;
 using Moq;
 using Xunit;
-using employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
-using employee_api.Persistence;
-using employee_api.Events.UnsLogicEvents;
-using employee_api.Infrastructure;
 
 namespace employee_api.Tests.Application.WorkPatterns.Commands.CreateWorkPattern
 {
@@ -41,10 +41,10 @@ namespace employee_api.Tests.Application.WorkPatterns.Commands.CreateWorkPattern
             var workPattern = new employee_api.Models.WorkPattern
             {
                 UserId = 1,
-                Id= new Guid(),
-                StartDate = new DateTime(2022,1,1,0,0,0),
-                EndDate =  new DateTime(2023,1,1,0,0,0),
-                
+                Id = new Guid(),
+                StartDate = new DateTime(2022, 1, 1, 0, 0, 0),
+                EndDate = new DateTime(2023, 1, 1, 0, 0, 0),
+
             };
 
             _workPatternRepositoryMock

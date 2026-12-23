@@ -1,5 +1,5 @@
-using MediatR;
 using employee_api.Application.Absent.Commands.CreateAbsent;
+using MediatR;
 
 namespace employee_api.Application.Absent.Commands.DeleteAbsent
 {

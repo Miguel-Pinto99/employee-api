@@ -1,11 +1,11 @@
-using FluentAssertions.Specialized;
+using employee_api.Application.ApplicationUsers.Queries.CheckInApplicationUser;
+using employee_api.Events.UnsEvents;
+using employee_api.Persistence;
 using FluentAssertions;
+using FluentAssertions.Specialized;
 using MediatR;
 using Moq;
 using Xunit;
-using employee_api.Persistence;
-using employee_api.Application.ApplicationUsers.Queries.CheckInApplicationUser;
-using employee_api.Events.UnsEvents;
 
 namespace employee_api.Tests.Application.ApplicationUsers.Commands.CheckInApplicationUser
 {

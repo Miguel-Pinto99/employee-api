@@ -1,13 +1,13 @@
-using MediatR;
+using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
+using employee_api.Application.Uns.UnsLogicEventHandlers;
 using employee_api.Events.UnsEvents;
 using employee_api.Events.UnsLogicEvents;
 using employee_api.Models;
-using FluentAssertions.Specialized;
 using FluentAssertions;
+using FluentAssertions.Specialized;
+using MediatR;
 using Moq;
-using employee_api.Application.Uns.UnsLogicEventHandlers;
 using Xunit;
-using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 
 namespace employee_api.Tests.Application.EventHandlers.UnsLogicEventHandlers
 {

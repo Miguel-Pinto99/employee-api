@@ -1,15 +1,15 @@
-using FluentAssertions.Specialized;
-using FluentAssertions;
-using MediatR;
-using Moq;
 using employee_api.Application.ApplicationUsers.Queries.GetLocation;
+using employee_api.Application.EventHandlers.UnsLogicEventHandlers;
 using employee_api.Events.UnsEvents;
 using employee_api.Events.UnsLogicEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
 using employee_api.Timers;
+using FluentAssertions;
+using FluentAssertions.Specialized;
+using MediatR;
+using Moq;
 using Xunit;
-using employee_api.Application.EventHandlers.UnsLogicEventHandlers;
 
 namespace employee_api.Tests.Application.EventHandlers.UnsLogicEventHandlers
 {
@@ -127,7 +127,7 @@ namespace employee_api.Tests.Application.EventHandlers.UnsLogicEventHandlers
             _mediatorMock.Setup(x => x.Publish(It.IsAny<StopTimerEvent>(), CancellationToken.None))
                 .Returns(Task.CompletedTask);
 
-            var command = new EditApplicationUserLogicEvent(applicationUser1,applicationUser2);
+            var command = new EditApplicationUserLogicEvent(applicationUser1, applicationUser2);
 
             // Act
             await _handler.Handle(command, CancellationToken.None);
@@ -136,9 +136,9 @@ namespace employee_api.Tests.Application.EventHandlers.UnsLogicEventHandlers
             _mediatorMock
                 .Verify(x => x.Publish(It.IsAny<DeleteTopicApplicationUserEvent>(), CancellationToken.None), Times.Exactly(2));
             _mediatorMock
-                .Verify(x => x.Send(It.IsAny<GetLocationCommand>(), CancellationToken.None),Times.Exactly(2));
+                .Verify(x => x.Send(It.IsAny<GetLocationCommand>(), CancellationToken.None), Times.Exactly(2));
             _mediatorMock
-                .Verify(x => x.Publish(It.IsAny<PublishLocationEvent>(), CancellationToken.None),Times.Exactly(2));
+                .Verify(x => x.Publish(It.IsAny<PublishLocationEvent>(), CancellationToken.None), Times.Exactly(2));
             _mediatorMock
                 .Verify(x => x.Publish(It.IsAny<PublishCheckInEvent>(), CancellationToken.None), Times.Once);
             _mediatorMock

@@ -1,11 +1,11 @@
-using FluentAssertions.Specialized;
+using employee_api.Application.WorkPatterns.Commands.DeleteWorkPattern;
+using employee_api.Events.UnsLogicEvents;
+using employee_api.Persistence;
 using FluentAssertions;
+using FluentAssertions.Specialized;
 using MediatR;
 using Moq;
 using Xunit;
-using employee_api.Application.WorkPatterns.Commands.DeleteWorkPattern;
-using employee_api.Persistence;
-using employee_api.Events.UnsLogicEvents;
 
 namespace employee_api.Tests.Application.WorkPatterns.Commands.DeleteWorkPattern
 {

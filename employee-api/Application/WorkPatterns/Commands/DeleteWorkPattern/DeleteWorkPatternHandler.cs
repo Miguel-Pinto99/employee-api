@@ -1,4 +1,3 @@
-using MediatR;
 using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 using employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
 using employee_api.Events;
@@ -7,6 +6,7 @@ using employee_api.Events.UnsLogicEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
 using employee_api.Persistence;
+using MediatR;
 
 namespace employee_api.Application.WorkPatterns.Commands.DeleteWorkPattern
 {

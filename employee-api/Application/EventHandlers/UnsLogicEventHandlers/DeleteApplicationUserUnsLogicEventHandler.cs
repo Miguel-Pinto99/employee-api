@@ -1,9 +1,9 @@
-using MediatR;
 using employee_api.Application.ApplicationUsers.Queries.GetLocation;
 using employee_api.Events.UnsEvents;
 using employee_api.Events.UnsLogicEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
+using MediatR;
 
 namespace employee_api.Application.Uns.UnsLogicEventHandlers
 {
@@ -32,7 +32,7 @@ namespace employee_api.Application.Uns.UnsLogicEventHandlers
 
                 if (usersEachLocation is not null)
                 {
-                    var officeLocation= usersEachLocation.OfficeLocation;
+                    var officeLocation = usersEachLocation.OfficeLocation;
 
                     var eventPublishLocation = new PublishLocationEvent(usersEachLocation, officeLocation);
                     await _mediator.Publish(eventPublishLocation, cancellationToken);
@@ -43,7 +43,7 @@ namespace employee_api.Application.Uns.UnsLogicEventHandlers
             }
         }
 
-        
+
 
 
     }

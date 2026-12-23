@@ -1,5 +1,5 @@
-using FluentValidation.TestHelper;
 using employee_api.Application.ApplicationUsers.Queries.GetAllApplicationUser;
+using FluentValidation.TestHelper;
 using Xunit;
 
 namespace employee_api.Tests.Application.ApplicationUsers.Queries.GetAllApplicationUser
@@ -21,4 +21,3 @@ namespace employee_api.Tests.Application.ApplicationUsers.Queries.GetAllApplicat
         }
     }
 }
-

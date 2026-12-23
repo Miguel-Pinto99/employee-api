@@ -1,6 +1,6 @@
-using Microsoft.EntityFrameworkCore;
 using employee_api.Data;
 using employee_api.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace employee_api.Persistence
 {
@@ -59,12 +59,12 @@ namespace employee_api.Persistence
         {
             ApplicationUser user = new ApplicationUser();
 
-            IQueryable<ApplicationUser> query =  _context.Users.Include(x => x.WorkPatterns).ThenInclude(x => x.Parts);
+            IQueryable<ApplicationUser> query = _context.Users.Include(x => x.WorkPatterns).ThenInclude(x => x.Parts);
             if (!track)
             {
                 query = query.AsNoTracking();
             }
-            user = await  query.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+            user = await query.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
             return user;
 
         }
@@ -119,7 +119,7 @@ namespace employee_api.Persistence
         public async Task<UsersEachLocation> GetLocationAsync(string officeLocation, CancellationToken cancellationToken)
         {
             var user = await _context.Users.Where(x => x.OfficeLocation == officeLocation).ToListAsync(cancellationToken);
-        
+
             UsersEachLocation userOffice = user
                    .GroupBy(p => p.OfficeLocation)
                    .Select(g => new UsersEachLocation(g.Key, g.Select(x => x.Id).ToList()))

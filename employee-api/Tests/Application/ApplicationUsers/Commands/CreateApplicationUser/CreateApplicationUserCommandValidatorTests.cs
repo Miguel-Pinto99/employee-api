@@ -1,6 +1,6 @@
-using FluentValidation.TestHelper;
 using employee_api.Application.ApplicationUser.Commands.CreateApplicationUser;
 using employee_api.Application.ApplicationUsers.Commands.CreateApplicationUser;
+using FluentValidation.TestHelper;
 using Xunit;
 
 namespace employee_api.Tests.Application.ApplicationUsers.Commands.CreateApplicationUser
@@ -56,4 +56,3 @@ namespace employee_api.Tests.Application.ApplicationUsers.Commands.CreateApplica
         }
     }
 }
-

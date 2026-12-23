@@ -1,7 +1,7 @@
-using FluentAssertions;
-using Microsoft.EntityFrameworkCore;
 using employee_api.Models;
 using employee_api.Persistence;
+using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace employee_api.Tests.Persistence

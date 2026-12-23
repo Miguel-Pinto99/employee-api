@@ -20,7 +20,7 @@ namespace employee_api.Infrastructure
 
         public Task ScheduledToWorkNowAsync(WorkPatternPart workPatternPart, CancellationToken cancellationToken);
         public Task ScheduledTodayAsync(WorkPatternPart workPatternPart, CancellationToken cancellationToken);
-        public Task CheckTodayAbsentsAsync(List<Models.Absent> listAllAbsents,CancellationToken cancellationToken);
+        public Task CheckTodayAbsentsAsync(List<Models.Absent> listAllAbsents, CancellationToken cancellationToken);
 
         public Task DeleteTopicApplicationUserAsync(ApplicationUser applicationUser, CancellationToken cancellationToken);
 

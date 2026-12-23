@@ -1,11 +1,11 @@
-using FluentAssertions.Specialized;
+using System.Collections.Generic;
+using employee_api.Application.ApplicationUsers.Queries.GetAllLocation;
+using employee_api.Models;
+using employee_api.Persistence;
 using FluentAssertions;
+using FluentAssertions.Specialized;
 using Moq;
 using Xunit;
-using employee_api.Application.ApplicationUsers.Queries.GetAllLocation;
-using employee_api.Persistence;
-using System.Collections.Generic;
-using employee_api.Models;
 
 namespace employee_api.Tests.Application.ApplicationUsers.Queries.GetAllLocation
 {

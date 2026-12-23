@@ -1,14 +1,14 @@
-using Microsoft.AspNetCore.Mvc;
-using employee_api.Persistence;
-using employee_api.Infrastructure;
-using MediatR;
-using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
-using employee_api.Application.ApplicationUsers.Queries.EditApplicationUser;
-using employee_api.Application.ApplicationUsers.Queries.GetAllApplicationUser;
-using employee_api.Application.ApplicationUsers.Queries.CheckInApplicationUser;
-using employee_api.Application.ApplicationUsers.Queries.CheckOutApplicationUser;
 using employee_api.Application.ApplicationUsers.Commands.CreateApplicationUser;
 using employee_api.Application.ApplicationUsers.Commands.DeleteApplicationUser;
+using employee_api.Application.ApplicationUsers.Queries.CheckInApplicationUser;
+using employee_api.Application.ApplicationUsers.Queries.CheckOutApplicationUser;
+using employee_api.Application.ApplicationUsers.Queries.EditApplicationUser;
+using employee_api.Application.ApplicationUsers.Queries.GetAllApplicationUser;
+using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
+using employee_api.Infrastructure;
+using employee_api.Persistence;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
 
 namespace employee_api.Controllers
 {
@@ -32,7 +32,7 @@ namespace employee_api.Controllers
             return response.ApplicationUser is null ? BadRequest() : Ok(response.ApplicationUser);
         }
         [HttpPut("{id}")]
-        public async Task<IActionResult> EditAsync(int id, [FromBody]EditApplicationUserCommandBody body, CancellationToken cancellationToken)
+        public async Task<IActionResult> EditAsync(int id, [FromBody] EditApplicationUserCommandBody body, CancellationToken cancellationToken)
         {
             var command = new EditApplicationUserCommand(id, body);
             var response = await _mediator.Send(command, cancellationToken);
@@ -47,7 +47,7 @@ namespace employee_api.Controllers
 
         }
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetAsync(int id,CancellationToken cancellationToken)
+        public async Task<IActionResult> GetAsync(int id, CancellationToken cancellationToken)
         {
             var command = new GetApplicationUserCommand(id);
             var response = await _mediator.Send(command, cancellationToken);

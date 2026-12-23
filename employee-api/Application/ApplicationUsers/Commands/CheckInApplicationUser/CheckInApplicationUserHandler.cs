@@ -1,8 +1,8 @@
-using MediatR;
 using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
 using employee_api.Persistence;
+using MediatR;
 
 namespace employee_api.Application.ApplicationUsers.Queries.CheckInApplicationUser
 {
@@ -11,7 +11,7 @@ namespace employee_api.Application.ApplicationUsers.Queries.CheckInApplicationUs
         private readonly IApplicationUsersRepository _repository;
         private readonly IMediator _mediator;
 
-        public CheckInApplicationUserHandler(IApplicationUsersRepository repository, 
+        public CheckInApplicationUserHandler(IApplicationUsersRepository repository,
             IMediator mediator)
         {
             _repository = repository;

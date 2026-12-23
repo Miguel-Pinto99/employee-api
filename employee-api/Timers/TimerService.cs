@@ -1,21 +1,21 @@
-using employee_api.Models;
-using employee_api.Infrastructure;
-using employee_api.Persistence;
-using employee_api.Data;
-using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
-using Newtonsoft.Json.Linq;
 using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 using employee_api.Application.WorkPatterns.Queries.GetAllWorkPattern;
+using employee_api.Data;
 using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
+using employee_api.Infrastructure;
+using employee_api.Models;
 using employee_api.Models;
 using employee_api.Persistence;
+using employee_api.Persistence;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json.Linq;
 
 namespace employee_api.Timers
 {
@@ -58,12 +58,14 @@ namespace employee_api.Timers
             }
         }
 
-        public async Task SetInitialAbsentAsync(List<Absent> listAllAbsents, CancellationToken cancellationToken)
+        public Task SetInitialAbsentAsync(List<Absent> listAllAbsents, CancellationToken cancellationToken)
         {
             var token = _cancellationTokenSourceAbsents.Token;
             _taskAbsents = SetAbsentsAsync(listAllAbsents, token);
+            return Task.CompletedTask;
         }
-        public async Task RemoveAbsentsAsync(List<Absent> listAllAbsents, CancellationToken cancellationToken)
+
+        public Task RemoveAbsentsAsync(List<Absent> listAllAbsents, CancellationToken cancellationToken)
         {
             _cancellationTokenSourceAbsents.Cancel();
             _cancellationTokenSourceAbsents.Dispose();
@@ -72,6 +74,7 @@ namespace employee_api.Timers
 
             var token = _cancellationTokenSourceAbsents.Token;
             _taskAbsents = SetAbsentsAsync(listAllAbsents, token);
+            return Task.CompletedTask;
         }
 
         public async Task SetInitialTimerAsync(List<ApplicationUser> applicationUsers, CancellationToken cancellationToken)
@@ -153,14 +156,14 @@ namespace employee_api.Timers
             var token = _cancellationTokenSourceTimers.Token;
             await RemoveDelayAsync(applicationUser, token);
         }
-        public async Task RemoveDelayAsync(ApplicationUser applicationUser, CancellationToken token)
-
+        public Task RemoveDelayAsync(ApplicationUser applicationUser, CancellationToken token)
         {
             int id = applicationUser.Id;
             _usersWithNextUpdateTime.Remove(id);
             _taskTimers = WaitForNextShiftAsync(token);
-
+            return Task.CompletedTask;
         }
+
         public async Task<TimeSpan> FindLowestDelayAsync(List<WorkPattern> listWorkPatterns, DateTime now, CancellationToken cancellationToken)
 
         {
@@ -232,7 +235,7 @@ namespace employee_api.Timers
 
             return lowestDelay;
         }
-        private async Task<TimeSpan> FindNextPartAsync(int dayIndex, List<WorkPatternPart> listWorkPatternWorkPatterns, DateTime now, CancellationToken cancellationToken)
+        private Task<TimeSpan> FindNextPartAsync(int dayIndex, List<WorkPatternPart> listWorkPatternWorkPatterns, DateTime now, CancellationToken cancellationToken)
         {
             TimeSpan lowestStart = TimeSpan.FromHours(24);
             DayOfWeek dayNextNextShift = new DayOfWeek();
@@ -257,9 +260,9 @@ namespace employee_api.Timers
                     break;
                 }
             }
-            return (lowestStart + TimeSpan.FromDays(index - 1));
+            return Task.FromResult((lowestStart + TimeSpan.FromDays(index - 1)));
         }
-        private async Task<TimeSpan> FindNextPartJumpOneDayAsync(int dayIndex, List<WorkPatternPart> listWorkPatternWorkPatterns, DateTime now, CancellationToken cancellationToken)
+        private Task<TimeSpan> FindNextPartJumpOneDayAsync(int dayIndex, List<WorkPatternPart> listWorkPatternWorkPatterns, DateTime now, CancellationToken cancellationToken)
         {
             TimeSpan lowestStart = TimeSpan.FromHours(24);
             DayOfWeek dayNextNextShift = new DayOfWeek();
@@ -284,9 +287,9 @@ namespace employee_api.Timers
                     break;
                 }
             }
-            return (lowestStart + TimeSpan.FromDays(index - 1));
+            return Task.FromResult((lowestStart + TimeSpan.FromDays(index - 1)));
         }
-        public async Task<bool> CheckIfInsideWorkPatternAsync(WorkPattern workPattern, CancellationToken cancellationToken)
+        public Task<bool> CheckIfInsideWorkPatternAsync(WorkPattern workPattern, CancellationToken cancellationToken)
         {
             DateTime today = DateTime.Today.Date;
             DateTime beginWorkPattern = workPattern.StartDate.Date;
@@ -302,14 +305,14 @@ namespace employee_api.Timers
                 insideWorkPattern = true;
             }
 
-            return insideWorkPattern;
+            return Task.FromResult(insideWorkPattern);
         }
         public async Task<List<WorkPatternPart>> CheckAbsentAndOverLapAsync(List<WorkPatternPart> listWorkPatternWorkPatterns, List<Absent> listAbsentPerDay, List<WorkPatternPart> nextListWorkPatterns, int userId, CancellationToken cancellationToken)
         {
             listWorkPatternWorkPatterns = listWorkPatternWorkPatterns.OrderBy(x => x.EndTime).ToList();
             listWorkPatternWorkPatterns = listWorkPatternWorkPatterns.OrderBy(x => x.StartTime).ToList();
             List<WorkPatternPart> newListTodayToAdd = new List<WorkPatternPart>();
-            WorkPatternPart previousPart = null;
+            WorkPatternPart? previousPart = null;
 
             if (listAbsentPerDay.Any())
             {
@@ -326,7 +329,7 @@ namespace employee_api.Timers
 
             return newListTodayToAdd;
         }
-        public async Task<(List<WorkPatternPart>, WorkPatternPart)> OverLapTodayScheduleAsync(WorkPatternPart part, WorkPatternPart previousPart, List<WorkPatternPart> newListTodayToAdd, CancellationToken cancellationToken)
+        public Task<(List<WorkPatternPart>, WorkPatternPart)> OverLapTodayScheduleAsync(WorkPatternPart part, WorkPatternPart previousPart, List<WorkPatternPart> newListTodayToAdd, CancellationToken cancellationToken)
         {
             var startTime = part.StartTime;
             var endTime = part.EndTime;
@@ -335,7 +338,7 @@ namespace employee_api.Timers
             {
                 newListTodayToAdd.Add(part);
                 previousPart = part;
-                return (newListTodayToAdd, previousPart);
+                return Task.FromResult<(List<WorkPatternPart>, WorkPatternPart)>((newListTodayToAdd, previousPart));
             }
 
             var startPrevious = previousPart.StartTime;
@@ -361,7 +364,7 @@ namespace employee_api.Timers
                 previousPart = part;
             }
 
-            return (newListTodayToAdd, previousPart);
+            return Task.FromResult<(List<WorkPatternPart>, WorkPatternPart)>((newListTodayToAdd, previousPart));
 
         }
         public async Task<List<WorkPatternPart>> CheckIfPartSplitAsync(List<WorkPatternPart> listWorkPatternWorkPatterns, List<Absent> listAbsentPerDay, int userId, CancellationToken cancellationToken)
@@ -471,6 +474,6 @@ namespace employee_api.Timers
         {
             _cancellationTokenSourceTimers.Cancel();
             _cancellationTokenSourceTimers.Dispose();
-        }        
+        }
     }
 }

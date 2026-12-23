@@ -1,13 +1,13 @@
-using MediatR;
-using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 using employee_api.Application.Absent.Commands.CreateAbsent;
 using employee_api.Application.Absent.Commands.DeleteAbsent;
+using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 using employee_api.Events;
+using employee_api.Events.AbsentLogicEvents;
 using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
 using employee_api.Persistence;
-using employee_api.Events.AbsentLogicEvents;
+using MediatR;
 
 namespace employee_api.Application.Absent.Commands.DeleteAbsent
 {

@@ -1,10 +1,10 @@
 using employee_api.Data;
 using employee_api.Models;
+using employee_api.Persistence;
 using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;
-using Microsoft.EntityFrameworkCore;
-using employee_api.Persistence;
 
 namespace employee_api.Tests.Persistence.AbsentRepositoryTests
 {

@@ -1,8 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using employee_api.Models;
-using Microsoft.AspNetCore.Http;
 using employee_api.Data;
+using employee_api.Models;
 using employee_api.Persistence;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace employee_api.Persistence
 {

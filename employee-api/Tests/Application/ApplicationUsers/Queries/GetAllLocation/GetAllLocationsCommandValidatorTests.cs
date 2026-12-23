@@ -1,6 +1,6 @@
-using FluentValidation.TestHelper;
 using employee_api.Application.ApplicationUsers.Queries.GetAllLocation;
 using employee_api.Application.WorkPatterns.Queries.GetAllWorkPattern;
+using FluentValidation.TestHelper;
 using Xunit;
 
 namespace employee_api.Tests.Application.ApplicationUsers.Queries.GetAllLocation
@@ -22,4 +22,3 @@ namespace employee_api.Tests.Application.ApplicationUsers.Queries.GetAllLocation
         }
     }
 }
-

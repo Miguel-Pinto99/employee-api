@@ -1,14 +1,14 @@
-using Microsoft.AspNetCore.Mvc;
-using employee_api.Data;
-using employee_api.Persistence;
-using employee_api.Infrastructure;
-using MediatR;
+using employee_api.Application.ApplicationUsers.Queries.EditWorkPatterm;
 using employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
 using employee_api.Application.WorkPatterns.Commands.DeleteWorkPattern;
 using employee_api.Application.WorkPatterns.Commands.EditWorkPattern;
-using employee_api.Application.ApplicationUsers.Queries.EditWorkPatterm;
 using employee_api.Application.WorkPatterns.Queries.GetAllWorkPattern;
 using employee_api.Application.WorkPatterns.Queries.GetWorkPattern;
+using employee_api.Data;
+using employee_api.Infrastructure;
+using employee_api.Persistence;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
 
 namespace employee_api.Controllers
 {
@@ -69,4 +69,3 @@ namespace employee_api.Controllers
         }
     }
 }
-

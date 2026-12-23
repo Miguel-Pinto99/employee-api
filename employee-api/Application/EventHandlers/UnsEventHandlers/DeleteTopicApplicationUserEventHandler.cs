@@ -1,12 +1,12 @@
-using MediatR;
+using System.Threading;
 using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
-using System.Threading;
+using MediatR;
 
 namespace employee_api.Application.EventHandlers
 {
-    public class DeleteTopicApplicationUserEventHandler: INotificationHandler<DeleteTopicApplicationUserEvent>
+    public class DeleteTopicApplicationUserEventHandler : INotificationHandler<DeleteTopicApplicationUserEvent>
     {
         private readonly IUnsService _unsService;
         public DeleteTopicApplicationUserEventHandler(IUnsService unsService)

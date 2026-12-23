@@ -1,15 +1,15 @@
-using employee_api.Data;
-using employee_api.Models;
-using FluentAssertions.Specialized;
-using FluentAssertions;
-using Moq;
-using employee_api.Events.AbsentLogicEvents;
-using Xunit;
-using Microsoft.EntityFrameworkCore;
-using employee_api.Infrastructure;
-using employee_api.Persistence;
-using employee_api.Application.ApplicationUsers.Commands.CreateApplicationUser;
 using System.Reflection.Metadata;
+using employee_api.Application.ApplicationUsers.Commands.CreateApplicationUser;
+using employee_api.Data;
+using employee_api.Events.AbsentLogicEvents;
+using employee_api.Infrastructure;
+using employee_api.Models;
+using employee_api.Persistence;
+using FluentAssertions;
+using FluentAssertions.Specialized;
+using Microsoft.EntityFrameworkCore;
+using Moq;
+using Xunit;
 
 namespace employee_api.Tests.Persistence.ApplicationUserRepositoryTests
 {
@@ -72,7 +72,7 @@ namespace employee_api.Tests.Persistence.ApplicationUserRepositoryTests
             var response = await repository.CreateApplicationUserAsync(applicationUser, CancellationToken.None);
             applicationUser.WorkPatterns = null;
             // Assert
-            response.Should().BeNull();           
+            response.Should().BeNull();
         }
     }
 }

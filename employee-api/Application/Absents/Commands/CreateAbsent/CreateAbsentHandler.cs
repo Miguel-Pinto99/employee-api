@@ -1,7 +1,7 @@
-using MediatR;
+using employee_api.Events.AbsentLogicEvents;
 using employee_api.Infrastructure;
 using employee_api.Persistence;
-using employee_api.Events.AbsentLogicEvents;
+using MediatR;
 
 namespace employee_api.Application.Absent.Commands.CreateAbsent
 {

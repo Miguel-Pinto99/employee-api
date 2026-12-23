@@ -1,5 +1,5 @@
-using FluentValidation;
 using employee_api.Application.Absent.Commands.DeleteAbsent;
+using FluentValidation;
 
 namespace employee_api.Application.Absent.Commands.DeleteAbsent
 {

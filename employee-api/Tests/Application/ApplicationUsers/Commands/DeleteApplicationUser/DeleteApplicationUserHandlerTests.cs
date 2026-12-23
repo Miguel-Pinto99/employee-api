@@ -1,13 +1,13 @@
-using FluentAssertions.Specialized;
-using FluentAssertions;
-using MediatR;
-using Moq;
-using Xunit;
-using employee_api.Persistence;
-using employee_api.Events.UnsLogicEvents;
 using employee_api.Application.ApplicationUsers.Commands.DeleteApplicationUser;
 using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 using employee_api.Application.ApplicationUsers.Queries.GetLocation;
+using employee_api.Events.UnsLogicEvents;
+using employee_api.Persistence;
+using FluentAssertions;
+using FluentAssertions.Specialized;
+using MediatR;
+using Moq;
+using Xunit;
 
 namespace employee_api.Tests.Application.ApplicationUsers.Commands.DeleteApplicationUser
 {
@@ -56,10 +56,10 @@ namespace employee_api.Tests.Application.ApplicationUsers.Commands.DeleteApplica
                 .ReturnsAsync(applicationUser);
 
             _mediatorMock.Setup(x => x.Send(It.IsAny<GetApplicationUserCommand>(), CancellationToken.None))
-                .ReturnsAsync(new GetApplicationUserResponse{ ApplicationUser =  applicationUser});
+                .ReturnsAsync(new GetApplicationUserResponse { ApplicationUser = applicationUser });
 
             _mediatorMock.Setup(x => x.Send(It.IsAny<GetLocationCommand>(), CancellationToken.None))
-                .ReturnsAsync(new GetLocationResponse { UserEachLocation = new employee_api.Models.UsersEachLocation("1", new List<int> {1})});
+                .ReturnsAsync(new GetLocationResponse { UserEachLocation = new employee_api.Models.UsersEachLocation("1", new List<int> { 1 }) });
 
             _mediatorMock.Setup(x => x.Publish(It.IsAny<DeleteApplicationUserLogicEvent>(), CancellationToken.None))
                 .Returns(Task.CompletedTask);

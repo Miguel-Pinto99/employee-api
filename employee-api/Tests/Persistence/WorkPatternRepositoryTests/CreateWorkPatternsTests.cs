@@ -1,12 +1,12 @@
 using employee_api.Models;
-using FluentAssertions.Specialized;
 using FluentAssertions;
-using Xunit;
+using FluentAssertions.Specialized;
 using Microsoft.EntityFrameworkCore;
+using Xunit;
 
 namespace employee_api.Tests.Persistence.WorkPatternRepositoryTests
 {
-    public class CreateWorkPatternsTests : WorkPatternRepositoryTestsBase 
+    public class CreateWorkPatternsTests : WorkPatternRepositoryTestsBase
     {
         [Fact(DisplayName = "CreateWorkPattern should be called on WorkPatternRepository")]
         public async Task CreateWorkPatternShouldReturnCreatedUser_WhenRepositoryIsCalled()

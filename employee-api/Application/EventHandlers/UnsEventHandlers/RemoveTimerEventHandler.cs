@@ -1,7 +1,7 @@
-using MediatR;
 using employee_api.Events.UnsEvents;
 using employee_api.Models;
 using employee_api.Timers;
+using MediatR;
 
 namespace employee_api.Application.Uns.UnsLogicEventHandlers
 {
@@ -20,7 +20,7 @@ namespace employee_api.Application.Uns.UnsLogicEventHandlers
             }
 
             Models.ApplicationUser applicationUser = notification.ApplicationUser;
-            await _timerService.RemoveTimersAsync(applicationUser,cancellationToken);
+            await _timerService.RemoveTimersAsync(applicationUser, cancellationToken);
         }
 
 

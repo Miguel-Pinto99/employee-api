@@ -4,12 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using FluentAssertions;
-using MediatR;
-using Moq;
 using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
+using FluentAssertions;
+using MediatR;
+using Moq;
 using Xunit;
 
 namespace employee_api.Tests.Events
@@ -24,19 +24,19 @@ namespace employee_api.Tests.Events
         }
 
         [Fact(DisplayName = "TestUnsEvents")]
-        public async Task TestUnsEvents()
+        public Task TestUnsEvents()
         {
             // Arrange
             var listWorkPatternParts = new List<WorkPatternPart>();
             var listAbsents = new List<Absent>();
             var applicationUser = new ApplicationUser();
             var officeLocation = 1;
-            var userEachLocation = new UsersEachLocation("1",new List<int>{ 1, 2 });
+            var userEachLocation = new UsersEachLocation("1", new List<int> { 1, 2 });
 
             // Act
             var eventDeleteTopicApplicationUser = new DeleteTopicApplicationUserEvent(applicationUser);
             var eventPublishCheckIn = new PublishCheckInEvent(applicationUser);
-            var eventPublishLocation = new PublishLocationEvent(userEachLocation,"1");
+            var eventPublishLocation = new PublishLocationEvent(userEachLocation, "1");
             var eventPublishWorkPattern = new PublishWorkPatternEvent(applicationUser);
             var eventRemoveTimer = new RemoveTimerEvent(applicationUser);
             var eventStopTimer = new StopTimerEvent(applicationUser);
@@ -66,7 +66,7 @@ namespace employee_api.Tests.Events
             eventPublishWorkPattern.ApplicationUser.Should().BeEquivalentTo(applicationUser);
             eventStopTimer.ApplicationUser.Should().BeEquivalentTo(applicationUser);
             eventUpdateTimer.ApplicationUser.Should().BeEquivalentTo(applicationUser);
+            return Task.CompletedTask;
         }
     }
 }
-

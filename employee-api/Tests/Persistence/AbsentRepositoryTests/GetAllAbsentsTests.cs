@@ -1,11 +1,11 @@
 using employee_api.Data;
 using employee_api.Models;
-using FluentAssertions.Specialized;
+using employee_api.Persistence;
 using FluentAssertions;
+using FluentAssertions.Specialized;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;
-using Microsoft.EntityFrameworkCore;
-using employee_api.Persistence;
 
 namespace employee_api.Tests.Persistence.AbsentRepositoryTests
 {
@@ -25,7 +25,7 @@ namespace employee_api.Tests.Persistence.AbsentRepositoryTests
                 StartDate = new DateTime(2022, 1, 1, 0, 0, 0),
                 EndDate = new DateTime(2023, 1, 1, 0, 0, 0),
             };
-            var listAbsents = new List<Absent>{absent};
+            var listAbsents = new List<Absent> { absent };
 
 
             // Act

@@ -1,8 +1,8 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using employee_api.Data;
 using employee_api.Models;
 using employee_api.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -29,7 +29,7 @@ namespace employee_api.Tests.Persistence.AbsentRepositoryTests
             };
 
             userInDb = await repository.CreateAbsentAsync(absent, CancellationToken.None);
-            
+
 
         }
 

@@ -1,5 +1,5 @@
-using FluentValidation;
 using employee_api.Application.ApplicationUsers.Queries.EditApplicationUser;
+using FluentValidation;
 
 namespace employee_api.Application.ApplicationUsers.Commands.EditApplicationUser;
 

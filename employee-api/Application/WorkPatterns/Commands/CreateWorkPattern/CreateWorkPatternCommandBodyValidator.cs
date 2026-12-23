@@ -1,5 +1,5 @@
-using FluentValidation;
 using employee_api.Models;
+using FluentValidation;
 
 namespace employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
 
@@ -13,7 +13,7 @@ public class CreateWorkPatternCommandBodyValidator : AbstractValidator<CreateWor
         RuleFor(x => x.Parts).NotEmpty();
         RuleForEach(x => x.Parts)
             .SetValidator(new WorkPatternPartValidator());
-    }   
+    }
 }
 public class WorkPatternPartValidator : AbstractValidator<WorkPatternPart>
 {

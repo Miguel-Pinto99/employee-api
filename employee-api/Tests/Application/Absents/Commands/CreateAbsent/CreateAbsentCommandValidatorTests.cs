@@ -17,7 +17,7 @@ namespace employee_api.Tests.Application.Absent.Commands.CreateAbsent
         public void UserId_WhenZero_ShouldHaveError()
         {
             var command = new CreateAbsentCommand(0, new CreateAbsentCommandBody());
-           _validator.TestValidate(command).ShouldHaveValidationErrorFor(command => command.UserId);
+            _validator.TestValidate(command).ShouldHaveValidationErrorFor(command => command.UserId);
         }
 
         [Fact(DisplayName = "UserId when two should not have error")]
@@ -75,4 +75,3 @@ namespace employee_api.Tests.Application.Absent.Commands.CreateAbsent
         }
     }
 }
-

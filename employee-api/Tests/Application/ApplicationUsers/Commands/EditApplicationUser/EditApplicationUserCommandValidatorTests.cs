@@ -1,6 +1,6 @@
-using FluentValidation.TestHelper;
 using employee_api.Application.ApplicationUsers.Commands.EditApplicationUser;
 using employee_api.Application.ApplicationUsers.Queries.EditApplicationUser;
+using FluentValidation.TestHelper;
 using Xunit;
 
 namespace employee_api.Tests.Application.ApplicationUsers.Commands.EditApplicationUser
@@ -56,4 +56,3 @@ namespace employee_api.Tests.Application.ApplicationUsers.Commands.EditApplicati
         }
     }
 }
-

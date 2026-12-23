@@ -1,11 +1,11 @@
 using employee_api.Data;
 using employee_api.Models;
-using FluentAssertions.Specialized;
+using employee_api.Persistence;
 using FluentAssertions;
+using FluentAssertions.Specialized;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using Xunit;
-using Microsoft.EntityFrameworkCore;
-using employee_api.Persistence;
 
 namespace employee_api.Tests.Persistence.ApplicationUserRepositoryTests
 {
@@ -41,7 +41,7 @@ namespace employee_api.Tests.Persistence.ApplicationUserRepositoryTests
                 Id = 2,
                 FirstName = "Test User",
                 CheckedIn = true,
-                  OfficeLocation = "2",
+                OfficeLocation = "2",
                 WorkPatterns = new List<WorkPattern>()
             };
 
@@ -62,7 +62,7 @@ namespace employee_api.Tests.Persistence.ApplicationUserRepositoryTests
                 Id = 1,
                 FirstName = "Test User",
                 CheckedIn = true,
-                  OfficeLocation = "2",
+                OfficeLocation = "2",
                 WorkPatterns = new List<WorkPattern>()
             };
 
@@ -75,4 +75,3 @@ namespace employee_api.Tests.Persistence.ApplicationUserRepositoryTests
         }
     }
 }
-

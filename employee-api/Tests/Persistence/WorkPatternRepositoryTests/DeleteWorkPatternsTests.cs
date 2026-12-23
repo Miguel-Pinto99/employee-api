@@ -1,11 +1,11 @@
 using employee_api.Data;
 using employee_api.Models;
-using FluentAssertions;
-using Moq;
-using Xunit;
-using Microsoft.EntityFrameworkCore;
 using employee_api.Persistence;
 using employee_api.Tests.Persistence.WorkPatternRepositoryTests;
+using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
+using Moq;
+using Xunit;
 
 namespace employee_api.Tests.Persistence.WorkPatternRepositoryTests
 {

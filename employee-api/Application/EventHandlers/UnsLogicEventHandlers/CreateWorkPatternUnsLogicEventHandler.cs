@@ -1,9 +1,9 @@
-using MediatR;
 using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 using employee_api.Events.UnsEvents;
 using employee_api.Events.UnsLogicEvents;
 using employee_api.Models;
 using employee_api.Timers;
+using MediatR;
 
 namespace employee_api.Application.Uns.UnsLogicEventHandlers
 {
@@ -31,7 +31,7 @@ namespace employee_api.Application.Uns.UnsLogicEventHandlers
 
             var eventStopTimer = new StopTimerEvent(gotApplicationUser.ApplicationUser);
             await _mediator.Publish(eventStopTimer, cancellationToken);
-        }      
+        }
 
     }
 }

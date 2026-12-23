@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using FluentAssertions;
 using employee_api.Infrastructure;
 using employee_api.Models;
+using FluentAssertions;
 using Xunit;
 
 namespace employee_api.Tests.Infrastructure
@@ -132,4 +132,3 @@ namespace employee_api.Tests.Infrastructure
         }
     }
 }
-

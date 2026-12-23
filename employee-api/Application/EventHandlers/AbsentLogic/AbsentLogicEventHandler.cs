@@ -1,10 +1,10 @@
-using MediatR;
 using employee_api.Application.Absent.Queries.GetAllAbsent;
 using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 using employee_api.Events.AbsentLogicEvents;
 using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
 using employee_api.Timers;
+using MediatR;
 
 namespace employee_api.Application.EventHandlers.AbsentLogic
 {

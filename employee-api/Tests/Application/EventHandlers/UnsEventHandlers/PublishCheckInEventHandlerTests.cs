@@ -1,14 +1,14 @@
-using FluentAssertions.Specialized;
-using FluentAssertions;
-using MediatR;
-using Moq;
 using employee_api.Application.Uns.EventHandlers;
 using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
 using employee_api.Timers;
-using Xunit;
+using FluentAssertions;
+using FluentAssertions.Specialized;
+using MediatR;
 using MediatR.Wrappers;
+using Moq;
+using Xunit;
 
 namespace employee_api.Tests.Application.EventHandlers.UnsEventHandlers
 {
@@ -85,7 +85,7 @@ namespace employee_api.Tests.Application.EventHandlers.UnsEventHandlers
 
             // Assert
             _unsServiceMock
-                .Verify(x => x.PublishCheckInAsync(It.IsAny<ApplicationUser>(),It.IsAny<DateTime>(), CancellationToken.None), Times.Once);
+                .Verify(x => x.PublishCheckInAsync(It.IsAny<ApplicationUser>(), It.IsAny<DateTime>(), CancellationToken.None), Times.Once);
         }
     }
 }

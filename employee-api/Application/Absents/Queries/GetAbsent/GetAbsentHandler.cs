@@ -1,8 +1,8 @@
-using MediatR;
 using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
 using employee_api.Infrastructure;
 using employee_api.Models;
 using employee_api.Persistence;
+using MediatR;
 
 namespace employee_api.Application.Absent.Queries.GetAbsent
 {

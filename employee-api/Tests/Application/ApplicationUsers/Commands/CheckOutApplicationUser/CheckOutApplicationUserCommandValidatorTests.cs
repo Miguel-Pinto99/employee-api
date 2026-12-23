@@ -1,5 +1,5 @@
-using FluentValidation.TestHelper;
 using employee_api.Application.ApplicationUsers.Queries.CheckOutApplicationUser;
+using FluentValidation.TestHelper;
 using Xunit;
 
 namespace employee_api.Tests.Application.ApplicationUsers.Commands.CheckOutApplicationUser
@@ -30,4 +30,3 @@ namespace employee_api.Tests.Application.ApplicationUsers.Commands.CheckOutAppli
 
     }
 }
-

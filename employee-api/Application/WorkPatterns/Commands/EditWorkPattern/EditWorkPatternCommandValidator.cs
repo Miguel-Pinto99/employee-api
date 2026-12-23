@@ -1,5 +1,5 @@
-using FluentValidation;
 using employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
+using FluentValidation;
 
 namespace employee_api.Application.WorkPatterns.Commands.EditWorkPattern
 {

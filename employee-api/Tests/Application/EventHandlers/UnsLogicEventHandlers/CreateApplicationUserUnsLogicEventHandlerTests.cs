@@ -1,17 +1,17 @@
-using FluentAssertions.Specialized;
+using employee_api.Application.Absent.Queries.GetAllAbsent;
+using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
+using employee_api.Application.ApplicationUsers.Queries.GetLocation;
+using employee_api.Application.Uns.UnsLogicEventHandlers;
+using employee_api.Events.UnsEvents;
+using employee_api.Events.UnsLogicEvents;
+using employee_api.Infrastructure;
+using employee_api.Models;
+using employee_api.Timers;
 using FluentAssertions;
+using FluentAssertions.Specialized;
 using MediatR;
 using Moq;
 using Xunit;
-using employee_api.Infrastructure;
-using employee_api.Timers;
-using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
-using employee_api.Application.Absent.Queries.GetAllAbsent;
-using employee_api.Events.UnsEvents;
-using employee_api.Models;
-using employee_api.Application.Uns.UnsLogicEventHandlers;
-using employee_api.Events.UnsLogicEvents;
-using employee_api.Application.ApplicationUsers.Queries.GetLocation;
 
 namespace employee_api.Tests.Application.EventHandlers.CreateApplicationUserUnsLogicEventHandlers
 {
@@ -87,7 +87,7 @@ namespace employee_api.Tests.Application.EventHandlers.CreateApplicationUserUnsL
                 }
             };
 
-            UsersEachLocation usersEachLocation = new UsersEachLocation("1",new List<int>{ 1,2,3});
+            UsersEachLocation usersEachLocation = new UsersEachLocation("1", new List<int> { 1, 2, 3 });
 
             _mediatorMock.Setup(x => x.Publish(It.IsAny<PublishCheckInEvent>(), CancellationToken.None))
                 .Returns(Task.CompletedTask);
@@ -96,7 +96,7 @@ namespace employee_api.Tests.Application.EventHandlers.CreateApplicationUserUnsL
                 .Returns(Task.CompletedTask);
 
             _mediatorMock.Setup(x => x.Send(It.IsAny<GetLocationCommand>(), CancellationToken.None))
-                .ReturnsAsync(new GetLocationResponse { UserEachLocation = usersEachLocation});
+                .ReturnsAsync(new GetLocationResponse { UserEachLocation = usersEachLocation });
 
             _mediatorMock.Setup(x => x.Publish(It.IsAny<PublishLocationEvent>(), CancellationToken.None))
                 .Returns(Task.CompletedTask);

@@ -1,5 +1,5 @@
-using FluentValidation.TestHelper;
 using employee_api.Application.WorkPatterns.Queries.GetWorkPattern;
+using FluentValidation.TestHelper;
 using Xunit;
 
 namespace employee_api.Tests.Application.WorkPatterns.Queries.GetWorkPattern
@@ -28,4 +28,3 @@ namespace employee_api.Tests.Application.WorkPatterns.Queries.GetWorkPattern
         }
     }
 }
-

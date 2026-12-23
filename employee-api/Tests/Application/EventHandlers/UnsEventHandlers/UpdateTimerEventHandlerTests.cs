@@ -1,15 +1,15 @@
-using FluentAssertions.Specialized;
-using FluentAssertions;
-using MediatR;
-using Moq;
 using employee_api.Application.Absent.Queries.GetAllAbsent;
 using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
+using employee_api.Application.Uns.UnsLogicEventHandlers;
 using employee_api.Events.UnsEvents;
 using employee_api.Infrastructure;
 using employee_api.Models;
 using employee_api.Timers;
+using FluentAssertions;
+using FluentAssertions.Specialized;
+using MediatR;
+using Moq;
 using Xunit;
-using employee_api.Application.Uns.UnsLogicEventHandlers;
 
 namespace employee_api.Tests.Application.EventHandlers.UnsEventHandlers
 {

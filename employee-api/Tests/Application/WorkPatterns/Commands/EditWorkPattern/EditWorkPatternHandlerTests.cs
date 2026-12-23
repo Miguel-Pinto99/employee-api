@@ -1,16 +1,16 @@
-using FluentAssertions.Specialized;
+using employee_api.Application.ApplicationUsers.Queries.EditWorkPatterm;
+using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
+using employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
+using employee_api.Application.WorkPatterns.Commands.EditWorkPattern;
+using employee_api.Events.UnsEvents;
+using employee_api.Events.UnsLogicEvents;
+using employee_api.Infrastructure;
+using employee_api.Persistence;
 using FluentAssertions;
+using FluentAssertions.Specialized;
 using MediatR;
 using Moq;
 using Xunit;
-using employee_api.Application.WorkPatterns.Commands.EditWorkPattern;
-using employee_api.Persistence;
-using employee_api.Events.UnsLogicEvents;
-using employee_api.Application.WorkPatterns.Commands.CreateWorkPattern;
-using employee_api.Infrastructure;
-using employee_api.Application.ApplicationUsers.Queries.EditWorkPatterm;
-using employee_api.Application.ApplicationUsers.Queries.GetApplicationUser;
-using employee_api.Events.UnsEvents;
 
 namespace employee_api.Tests.Application.WorkPatterns.Commands.EditWorkPattern
 {
@@ -79,7 +79,7 @@ namespace employee_api.Tests.Application.WorkPatterns.Commands.EditWorkPattern
             _mediatorMock
                 .Verify(x => x.Publish(It.IsAny<EditWorkPatternLogicEvent>(), CancellationToken.None), Times.Once);
             _workPatternRepositoryMock
-                .Verify(x => x.UpdateWorkPatternAsync(It.IsAny<employee_api.Models.WorkPattern>(),CancellationToken.None), Times.Once);
+                .Verify(x => x.UpdateWorkPatternAsync(It.IsAny<employee_api.Models.WorkPattern>(), CancellationToken.None), Times.Once);
         }
     }
 }

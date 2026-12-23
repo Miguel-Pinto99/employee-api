@@ -1,13 +1,13 @@
-﻿using MediatR;
+using MediatR;
 
 namespace employee_api.Application.ApplicationUsers.Queries.EditApplicationUser
 {
     public class EditApplicationUserCommandBody
     {
-        public string FirstName { get; set; }
-        public string OfficeLocation { get; set; }
-        public string Email { get; set; }
-        public string EmployeeNumber { get; set; }
-        public string SamAccountName { get; set; }
+        public string? FirstName { get; set; }
+        public string? OfficeLocation { get; set; }
+        public string? Email { get; set; }
+        public string? EmployeeNumber { get; set; }
+        public string? SamAccountName { get; set; }
     }
 }
