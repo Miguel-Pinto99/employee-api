@@ -29,7 +29,7 @@ jobs:
           curl -sSf -X POST "$API/users?id=5" -H 'Content-Type: application/json' -o /dev/null \
             -d '{"firstName":"Erin Example","officeLocation":"Udenhout","email":"employee5@example.com","employeeNumber":"TEST-005","samAccountName":"test.user5"}'
           step create
-          curl -sSf -X POST "$API/work-patterns?id=5" -H 'Content-Type: application/json' -o /dev/null -d "{\"startDate\":\"$(date -u +%F)\",\"endDate\":\"$(date -u -d '+1 year' +%F)\",\"parts\":[{\"day\":$(date -u +%w),\"startTime\":\"00:00:00\",\"endTime\":\"23:59:00\"}]}" || echo work pattern rejected
+          curl -sS -X POST "$API/work-patterns?id=5" -H 'Content-Type: application/json' -w ' HTTP %{http_code}\n' -d "{\"startDate\":\"$(date -u +%F)\",\"endDate\":\"$(date -u -d '+1 year' +%F)\",\"parts\":[{\"day\":$(date -u +%w),\"startTime\":288000000000,\"endTime\":612000000000}]}"
           step work-pattern
           curl -sSf -X PUT "$API/users/5" -H 'Content-Type: application/json' -o /dev/null \
             -d '{"firstName":"Erin Example","officeLocation":"Sittard","email":"employee5@example.com","employeeNumber":"TEST-005","samAccountName":"test.user5"}'
@@ -53,8 +53,14 @@ jobs:
               if skip.count():
                   skip.first.click()
                   page.wait_for_timeout(2000)
-              for name, route in [("overview", "dashboard/overview"), ("clients", "clients"), ("topics", "topics"),
-                                  ("subscriptions", "subscriptions"), ("retained", "retained")]:
+              ack = page.get_by_role("button", name="Acknowledge")
+              page.goto("http://localhost:18083/#/retained")
+              page.wait_for_timeout(5000)
+              if ack.count():
+                  page.get_by_text("Do not show again").click()
+                  ack.click()
+                  page.wait_for_timeout(1000)
+              for name, route in [("clients", "clients"), ("subscriptions", "subscriptions"), ("retained", "retained")]:
                   page.goto("http://localhost:18083/#/" + route)
                   page.wait_for_timeout(5000)
                   page.screenshot(path=name + ".png")
