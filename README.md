@@ -41,6 +41,39 @@ flowchart LR
     front -->|"live pages"| browser["Browser"]
 ```
 
+## MQTT broker
+
+`EmployeeApi` publishes retained messages to EMQX and `EmployeeFrontEnd` subscribes to `users/#` and `locations/#`, so the dashboard receives the latest state as soon as it connects.
+
+| Topic | Payload | Published by | Subscribed by | When |
+| --- | --- | --- | --- | --- |
+| `users/{id}/name`, `email`, `employee_number`, `sam_account_name` | text | EmployeeApi | EmployeeFrontEnd | API start, create, edit, check-in, check-out |
+| `users/{id}/pvs/checked_in` | JSON | EmployeeApi | EmployeeFrontEnd | same as above |
+| `users/{id}/pvs/schedule` (scheduled now) | JSON | EmployeeApi | EmployeeFrontEnd | API start, changes to the employee, work patterns or absences, shift start and end |
+| `users/{id}/pvs/schedule/shift_today`, `absent_today` | JSON list | EmployeeApi | EmployeeFrontEnd | same as above |
+| `locations/{office}/pvs/mechanics` | JSON list of ids | EmployeeApi | EmployeeFrontEnd | API start, create, edit, delete |
+
+Deleting an employee (and editing one, before the new values) publishes empty messages, which remove the retained topics.
+
+Real messages, after creating a made-up employee with a work pattern and checking them in:
+
+```
+users/5/name Erin Example
+users/5/pvs/checked_in {"Value":true,"Timestamp":"2026-12-23T21:26:59.9508828Z"}
+users/5/pvs/schedule/shift_today [{"From":"08:00:00","Till":"17:00:00"}]
+locations/Udenhout/pvs/mechanics [1,2,5]
+```
+
+To watch the messages while the stack is running:
+
+```
+docker run --rm -it --network employee-api_default eclipse-mosquitto:2 mosquitto_sub -h emqx -t "users/#" -t "locations/#" -v
+```
+
+The EMQX dashboard is at `http://localhost:18083`, on this computer only (default account `admin` / `public`). Its Retained Messages page:
+
+![EMQX dashboard listing the retained topics](docs/images/emqx-retained-messages.png)
+
 ## Technologies and Tools
 
 - **C# and .NET 8.0**: Utilized for developing the back-end REST API.
