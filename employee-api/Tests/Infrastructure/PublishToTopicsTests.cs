@@ -775,7 +775,9 @@ namespace employee_api.Tests.Infrastructure
             await _unsService.CallListWorkPatternAsync(applicationUser, CancellationToken.None);
 
             // Assert
-            _unsService._scheduleToWorkNow.Should().BeTrue();
+            // The shifts are fixed hours, so the expected value depends on when the test runs.
+            var now = DateTime.UtcNow.TimeOfDay;
+            _unsService._scheduleToWorkNow.Should().Be(_unsService._todayList.Any(x => x.From <= now && x.Till >= now));
             _unsService._todayList.Should().HaveCount(2);
             var todayList1 = _unsService._todayList[0];
             var todayList2 = _unsService._todayList[1];
@@ -949,7 +951,9 @@ namespace employee_api.Tests.Infrastructure
             await _unsService.CallListWorkPatternAsync(applicationUser, CancellationToken.None);
 
             // Assert
-            _unsService._scheduleToWorkNow.Should().BeTrue();
+            // The shifts are fixed hours, so the expected value depends on when the test runs.
+            var now = DateTime.UtcNow.TimeOfDay;
+            _unsService._scheduleToWorkNow.Should().Be(_unsService._todayList.Any(x => x.From <= now && x.Till >= now));
             _unsService._todayList.Should().HaveCount(4);
 
             var todayList1 = _unsService._todayList[0];
@@ -1122,7 +1126,9 @@ namespace employee_api.Tests.Infrastructure
             await _unsService.CallListWorkPatternAsync(applicationUser, CancellationToken.None);
 
             // Assert
-            _unsService._scheduleToWorkNow.Should().BeTrue();
+            // The shifts are fixed hours, so the expected value depends on when the test runs.
+            var now = DateTime.UtcNow.TimeOfDay;
+            _unsService._scheduleToWorkNow.Should().Be(_unsService._todayList.Any(x => x.From <= now && x.Till >= now));
             _unsService._todayList.Should().HaveCount(2);
 
             var todayList1 = _unsService._todayList[0];
