@@ -1,0 +1,72 @@
+name: README check (temporary)
+
+on:
+  push:
+    branches: [docs-clarity]
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: README deployment steps
+        run: |
+          git clone https://github.com/Miguel-Pinto99/employee-api.git
+          cd employee-api
+          nohup docker compose up > ../compose.log 2>&1 &
+      - name: Wait for the URLs and check them
+        run: |
+          set +e
+          fail=0
+          check() { name=$1; shift; if out=$("$@" 2>&1); then echo "PASS $name: ${out:0:300}"; else echo "FAIL $name ($?): ${out:0:300}"; fail=1; fi; }
+          W="--retry 100 --retry-delay 3 --retry-all-errors"
+          time curl -sf $W -o /dev/null http://localhost:5039/swagger/index.html
+          curl -sf $W -o /dev/null -k https://localhost:7212
+          sleep 15
+          check swagger curl -sSf -o /dev/null -w '%{http_code}' http://localhost:5039/swagger/index.html
+          check swagger-json curl -sSf -o /dev/null -w '%{http_code}' http://localhost:5039/swagger/v1/swagger.json
+          check users curl -sSf http://localhost:5039/api/v1/users
+          check create curl -sSf -X POST 'http://localhost:5039/api/v1/users?id=99' -H 'Content-Type: application/json' -d '{"firstName":"Zed Stranger","officeLocation":"Udenhout","email":"zed@example.com","employeeNumber":"TEST-099","samAccountName":"test.zed"}'
+          check read curl -sSf http://localhost:5039/api/v1/users/99
+          sleep 5
+          check front-https-trusted curl -sS -o /dev/null -w '%{http_code}' https://localhost:7212
+          check front-https curl -sSfk -o /dev/null -w '%{http_code}' https://localhost:7212
+          check front-http curl -sS -o /dev/null -w '%{http_code} -> %{redirect_url}' http://localhost:5241
+          for p in Udenhout Udenhout/Registered_Workers Udenhout/Dashboard employee-dashboard; do
+            check "front-$p" curl -sSfk -o page.html -w '%{http_code}' https://localhost:7212/$p
+            grep -c 'Zed Stranger' page.html
+          done
+          exit 0
+      - name: Logs
+        if: always()
+        run: cat compose.log
+
+  dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone
+        run: |
+          dotnet --list-sdks
+          git clone https://github.com/Miguel-Pinto99/employee-api.git
+      - name: dotnet build
+        run: cd employee-api && dotnet build
+      - name: dotnet test
+        run: cd employee-api && dotnet test
+      - name: docker compose up emqx, then dotnet run in each folder
+        run: |
+          cd employee-api
+          nohup docker compose up emqx > ../emqx.log 2>&1 &
+          (cd employee-api && nohup dotnet run > ../../api.log 2>&1 &)
+          (cd employee-front-end && nohup dotnet run > ../../front.log 2>&1 &)
+          W="--retry 100 --retry-delay 3 --retry-all-errors"
+          curl -sSf $W -o /dev/null http://localhost:5039/swagger/index.html
+          curl -sSfk $W -o /dev/null https://localhost:7212
+          sleep 10
+          curl -sSf http://localhost:5039/api/v1/users | head -c 300; echo
+          curl -sS -o /dev/null -w '%{http_code} -> %{redirect_url}\n' http://localhost:5241
+          curl -sSfk https://localhost:7212/Udenhout/Registered_Workers | grep -c Example
+      - name: Logs
+        if: always()
+        run: tail -n 60 api.log front.log emqx.log
