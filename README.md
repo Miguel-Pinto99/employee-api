@@ -1,5 +1,18 @@
 # Employee API
+
+A REST API and a live dashboard that show which employees are in, scheduled or absent, connected through MQTT.
+
 [![.NET](https://github.com/Miguel-Pinto99/employee-api/actions/workflows/dotnet.yml/badge.svg)](https://github.com/Miguel-Pinto99/employee-api/actions/workflows/dotnet.yml)
+[![CodeQL](https://github.com/Miguel-Pinto99/employee-api/actions/workflows/codeql.yml/badge.svg)](https://github.com/Miguel-Pinto99/employee-api/actions/workflows/codeql.yml)
+![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat&logo=dotnet)
+![Blazor Server](https://img.shields.io/badge/Blazor-Server-512BD4?style=flat&logo=blazor)
+![MQTT](https://img.shields.io/badge/MQTT-EMQX-660066?style=flat&logo=mqtt)
+
+## Features
+
+- REST API for employees, work patterns and absences, with check-in and check-out.
+- Dashboard per office location, updated through retained MQTT messages.
+- A development database with fictitious employees, created on first start.
 
 ## Context
 
@@ -36,7 +49,7 @@ flowchart LR
 
 ## Deployment
 
-To start the application:
+You need Git and Docker with Docker Compose. To start the application:
 
 1. Clone the repository:
    ```
@@ -53,8 +66,14 @@ To start the application:
    docker compose up
    ```
 
+The first start builds the images and takes a few minutes; then open the addresses under [Accessing the Applications](#accessing-the-applications). `docker compose down` removes the containers and their data.
+
+This is a development setup with no authentication and an open broker: do not expose it to a network you do not trust. CI also publishes compiled images, `ghcr.io/miguel-pinto99/employee-api` and `employee-api-front-end`, which listen on port 8080 and take the broker address from `Mqtt__Host`.
+
 
 ## Running the Application
+
+The commands below need the .NET 8 SDK.
 
 ### Build the Application
 To build the application, use the following command:
@@ -68,12 +87,33 @@ To execute the tests, use the command:
    dotnet test
    ```
 
+To check the formatting and code style, as CI does:
+   ```
+   dotnet format whitespace employee-api.sln --verify-no-changes
+   dotnet format style employee-api.sln --verify-no-changes
+   ```
+
+With the application running, the end-to-end tests (they need [uv](https://docs.astral.sh/uv/)) call the API:
+   ```
+   uv run --project tests/e2e pytest tests/e2e
+   ```
+
 ### Run Backend or Frontend Individually
-From the `employee-api` or `employee-front-end` folder (both retry until a broker is on `localhost:1883`, e.g. `docker compose up emqx`):
+Stop the full stack first, then start a broker with `docker compose up emqx`. In another terminal for each, go to the `employee-api/employee-api` or `employee-api/employee-front-end` folder (both retry until the broker is on `localhost:1883`) and run:
    ```
    dotnet run
    ```
 
 ### Accessing the Applications
 - **API Documentation and Testing**: The Swagger UI for API documentation and testing is available at `http://localhost:5039/swagger/index.html`.
-- **Front-end Application**: The front-end application can be accessed at `https://localhost:7212` (self-signed development certificate; `http://localhost:5241` redirects there).
+- **Front-end Application**: The front-end application can be accessed at `https://localhost:7212` (self-signed development certificate, so the browser warns once; `http://localhost:5241` redirects there).
+
+## CI/CD
+
+| Job | When | What it does |
+| --- | --- | --- |
+| build, audit | pull requests, `main` | format and style checks, xUnit tests with coverage, NuGet vulnerability check |
+| docker | pull requests, `main` | starts the stack, runs the pytest end-to-end tests, also against the release images |
+| publish, release | `main` and `v*` tags, after the jobs above | pushes the images to GHCR; a tag also creates a GitHub release |
+
+CodeQL also runs on pull requests, `main` and weekly.
